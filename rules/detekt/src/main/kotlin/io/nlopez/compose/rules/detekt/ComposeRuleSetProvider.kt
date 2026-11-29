@@ -25,6 +25,7 @@ class ComposeRuleSetProvider : RuleSetProvider {
                     { config: Config ->
                         ComputedStateNeverEqualPolicyCheck(config)
                     },
+                RuleName("ComputedStateWrite") to { config: Config -> ComputedStateWriteCheck(config) },
                 RuleName("ConditionHoist") to { config: Config -> ConditionHoistCheck(config) },
                 RuleName("ContentEmitterReturningValues") to
                     { config: Config ->

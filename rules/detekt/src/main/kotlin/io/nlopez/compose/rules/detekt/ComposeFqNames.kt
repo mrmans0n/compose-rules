@@ -61,6 +61,9 @@ internal object ComposeFqNames {
     val MutableDoubleState: FqName
         get() = runtime.child("MutableDoubleState")
 
+    val ComputedStateOf: FqName
+        get() = runtime.child("computedStateOf")
+
     val Remember: FqName
         get() = runtime.child("remember")
 

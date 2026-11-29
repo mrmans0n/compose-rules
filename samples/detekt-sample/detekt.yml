@@ -47,6 +47,8 @@ Compose:
     active: true
   ComputedStateNeverEqualPolicy:
     active: true
+  ComputedStateWrite:
+    active: true
   ContentEmitterReturningValues:
     active: true
   ContentTrailingLambda:

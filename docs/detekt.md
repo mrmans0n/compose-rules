@@ -71,6 +71,8 @@ Compose:
     active: true
   ComputedStateNeverEqualPolicy:
     active: true
+  ComputedStateWrite:
+    active: true
   ConditionHoist:
     active: true
     # -- You can optionally add your own composables here that count as layouts/content emitters

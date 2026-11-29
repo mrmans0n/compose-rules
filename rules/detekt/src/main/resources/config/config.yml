@@ -13,6 +13,8 @@ Compose:
     active: true
   ComputedStateNeverEqualPolicy:
     active: true
+  ComputedStateWrite:
+    active: true
   ConditionHoist:
     active: true
   ContentEmitterReturningValues:
