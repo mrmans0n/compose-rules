@@ -144,6 +144,50 @@ class RememberStateMissingCheckTest {
     }
 
     @Test
+    fun `errors when a non-remembered computedStateOf is used in a Composable`() {
+        @Language("kotlin")
+        val code =
+            """
+            @Composable
+            fun MyComposable() {
+                val something = computedStateOf { "X" }
+            }
+            @Composable
+            fun MyComposable(something: State<String> = computedStateOf { "X" }) {
+            }
+            """
+                .trimIndent()
+        val errors = rule.lint(code)
+        assertThat(errors)
+            .hasSize(2)
+            .hasStartSourceLocations(
+                SourceLocation(3, 21),
+                SourceLocation(6, 45),
+            )
+        for (error in errors) {
+            assertThat(error).hasMessage(RememberStateMissing.errorMessage("computedStateOf"))
+        }
+    }
+
+    @Test
+    fun `passes when a remembered computedStateOf is used in a Composable`() {
+        @Language("kotlin")
+        val code =
+            """
+            @Composable
+            fun MyComposable(
+                something: State<String> = remember { computedStateOf { "X" } }
+            ) {
+                val something = remember { computedStateOf { "X" } }
+                val something2 by remember { computedStateOf { "Y" } }
+            }
+            """
+                .trimIndent()
+        val errors = rule.lint(code)
+        assertThat(errors).isEmpty()
+    }
+
+    @Test
     fun `errors when non-remembered collection-based mutableState functions are used in a Composable`() {
         @Language("kotlin")
         val code =
