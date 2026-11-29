@@ -39,6 +39,28 @@ Be careful when using `mutableStateOf` (or any of the other `State<T>` builders)
 
     :material-chevron-right-box: [compose:remember-missing-check](https://github.com/mrmans0n/compose-rules/blob/main/rules/common/src/main/kotlin/io/nlopez/compose/rules/RememberStateMissing.kt) ktlint :material-chevron-right-box: [RememberMissing](https://github.com/mrmans0n/compose-rules/blob/main/rules/common/src/main/kotlin/io/nlopez/compose/rules/RememberStateMissing.kt) detekt
 
+### Do not use neverEqualPolicy with computedStateOf
+
+`computedStateOf` only invalidates its readers when the result of its calculation changes according to its `policy`. With `neverEqualPolicy()` no two results are ever considered equal, so every change in the state read by the calculation invalidates the readers, which defeats the purpose of using `computedStateOf` in the first place.
+
+```kotlin
+// ❌ Recomposes on every scroll change
+val showScrollToTop by remember {
+    computedStateOf(neverEqualPolicy()) { listState.firstVisibleItemIndex > 0 }
+}
+
+// ✅ Recomposes only when the result changes
+val showScrollToTop by remember {
+    computedStateOf { listState.firstVisibleItemIndex > 0 }
+}
+```
+
+More information: [computedStateOf](https://developer.android.com/reference/kotlin/androidx/compose/runtime/package-summary#computedStateOf(androidx.compose.runtime.SnapshotMutationPolicy,kotlin.Function0)), [computedStateOf vs derivedStateOf, by Jaewoong Eum](https://doveletter.dev/articles/computedstateof-vs-derivedstateof)
+
+!!! info ""
+
+    :material-chevron-right-box: [compose:computed-state-never-equal-policy-check](https://github.com/mrmans0n/compose-rules/blob/main/rules/common/src/main/kotlin/io/nlopez/compose/rules/ComputedStateNeverEqualPolicy.kt) ktlint :material-chevron-right-box: [ComputedStateNeverEqualPolicy](https://github.com/mrmans0n/compose-rules/blob/main/rules/common/src/main/kotlin/io/nlopez/compose/rules/ComputedStateNeverEqualPolicy.kt) detekt
+
 ### Back composable vars with State
 
 Local `var` properties in composable scopes are not observable by Compose unless they are backed by snapshot state. If a `var` changes without going through `State`, Compose cannot automatically recompose the UI that depends on it.
