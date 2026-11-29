@@ -435,6 +435,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#do-not-use-neverequalpolicy-with-computedstateof" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Do not use neverEqualPolicy with computedStateOf
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#back-composable-vars-with-state" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1042,6 +1053,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#do-not-use-neverequalpolicy-with-computedstateof" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Do not use neverEqualPolicy with computedStateOf
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#back-composable-vars-with-state" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1632,6 +1654,22 @@
 <p>Be careful when using <code>mutableStateOf</code> (or any of the other <code>State&lt;T&gt;</code> builders) to make sure that you <code>remember</code> the instance. If you don't <code>remember</code> the state instance, a new state instance will be created when the function is recomposed.</p>
 <div class="admonition info">
 <p><span class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14c1.11 0 2-.89 2-2V5a2 2 0 0 0-2-2M9.71 18l-1.42-1.41L12.88 12 8.29 7.41 9.71 6l6 6z"/></svg></span> <a href="https://github.com/mrmans0n/compose-rules/blob/main/rules/common/src/main/kotlin/io/nlopez/compose/rules/RememberStateMissing.kt">compose:remember-missing-check</a> ktlint <span class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14c1.11 0 2-.89 2-2V5a2 2 0 0 0-2-2M9.71 18l-1.42-1.41L12.88 12 8.29 7.41 9.71 6l6 6z"/></svg></span> <a href="https://github.com/mrmans0n/compose-rules/blob/main/rules/common/src/main/kotlin/io/nlopez/compose/rules/RememberStateMissing.kt">RememberMissing</a> detekt</p>
+</div>
+<h3 id="do-not-use-neverequalpolicy-with-computedstateof">Do not use neverEqualPolicy with computedStateOf<a class="headerlink" href="#do-not-use-neverequalpolicy-with-computedstateof" title="Permanent link">&para;</a></h3>
+<p><code>computedStateOf</code> only invalidates its readers when the result of its calculation changes according to its <code>policy</code>. With <code>neverEqualPolicy()</code> no two results are ever considered equal, so every change in the state read by the calculation invalidates the readers, which defeats the purpose of using <code>computedStateOf</code> in the first place.</p>
+<div class="highlight"><pre><span></span><code><span class="c1">// ❌ Recomposes on every scroll change</span>
+<span class="kd">val</span><span class="w"> </span><span class="nv">showScrollToTop</span><span class="w"> </span><span class="k">by</span><span class="w"> </span><span class="n">remember</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">computedStateOf</span><span class="p">(</span><span class="n">neverEqualPolicy</span><span class="p">())</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">listState</span><span class="p">.</span><span class="na">firstVisibleItemIndex</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="m">0</span><span class="w"> </span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="c1">// ✅ Recomposes only when the result changes</span>
+<span class="kd">val</span><span class="w"> </span><span class="nv">showScrollToTop</span><span class="w"> </span><span class="k">by</span><span class="w"> </span><span class="n">remember</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">computedStateOf</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">listState</span><span class="p">.</span><span class="na">firstVisibleItemIndex</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="m">0</span><span class="w"> </span><span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div>
+<p>More information: <a href="https://developer.android.com/reference/kotlin/androidx/compose/runtime/package-summary#computedStateOf(androidx.compose.runtime.SnapshotMutationPolicy,kotlin.Function0)">computedStateOf</a>, <a href="https://doveletter.dev/articles/computedstateof-vs-derivedstateof">computedStateOf vs derivedStateOf, by Jaewoong Eum</a></p>
+<div class="admonition info">
+<p><span class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14c1.11 0 2-.89 2-2V5a2 2 0 0 0-2-2M9.71 18l-1.42-1.41L12.88 12 8.29 7.41 9.71 6l6 6z"/></svg></span> <a href="https://github.com/mrmans0n/compose-rules/blob/main/rules/common/src/main/kotlin/io/nlopez/compose/rules/ComputedStateNeverEqualPolicy.kt">compose:computed-state-never-equal-policy-check</a> ktlint <span class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14c1.11 0 2-.89 2-2V5a2 2 0 0 0-2-2M9.71 18l-1.42-1.41L12.88 12 8.29 7.41 9.71 6l6 6z"/></svg></span> <a href="https://github.com/mrmans0n/compose-rules/blob/main/rules/common/src/main/kotlin/io/nlopez/compose/rules/ComputedStateNeverEqualPolicy.kt">ComputedStateNeverEqualPolicy</a> detekt</p>
 </div>
 <h3 id="back-composable-vars-with-state">Back composable vars with State<a class="headerlink" href="#back-composable-vars-with-state" title="Permanent link">&para;</a></h3>
 <p>Local <code>var</code> properties in composable scopes are not observable by Compose unless they are backed by snapshot state. If a <code>var</code> changes without going through <code>State</code>, Compose cannot automatically recompose the UI that depends on it.</p>
