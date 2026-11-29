@@ -11,6 +11,8 @@ Compose:
     active: true
   CompositionLocalNaming:
     active: true
+  ComputedStateNeverEqualPolicy:
+    active: true
   ConditionHoist:
     active: true
   ContentEmitterReturningValues:

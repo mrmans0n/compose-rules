@@ -69,6 +69,8 @@ Compose:
     # allowedCompositionLocals: LocalSomething,LocalSomethingElse
   CompositionLocalNaming:
     active: true
+  ComputedStateNeverEqualPolicy:
+    active: true
   ConditionHoist:
     active: true
     # -- You can optionally add your own composables here that count as layouts/content emitters

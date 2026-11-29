@@ -17,6 +17,7 @@ class ComposeRuleSetProvider :
             RuleProvider { ComposableNestingDepthCheck() },
             RuleProvider { CompositionLocalAllowlistCheck() },
             RuleProvider { CompositionLocalNamingCheck() },
+            RuleProvider { ComputedStateNeverEqualPolicyCheck() },
             RuleProvider { ContentEmitterReturningValuesCheck() },
             RuleProvider { ContentSlotReusedCheck() },
             RuleProvider { ContentTrailingLambdaCheck() },
