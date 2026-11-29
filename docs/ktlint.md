@@ -35,6 +35,11 @@ To use with [ktlint CLI](https://ktlint.github.io/#getting-started):
 ktlint -R ktlint-compose-<VERSION>-all.jar
 ```
 
+There is also a much smaller `-slim.jar` that only contains the rules, relying on the ktlint CLI to provide ktlint and Kotlin. It must match the ktlint version the rules were compiled against (see the matrix below):
+```shell
+ktlint -R ktlint-compose-<VERSION>-slim.jar
+```
+
 You can also use this uber jar with the [ktlint IntelliJ plugin](https://plugins.jetbrains.com/plugin/15057-ktlint), provided the rules are compiled against the same ktlint version. Configure the custom ruleset in the plugin's preferences.
 
 ## Supported versions matrix
