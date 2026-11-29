@@ -1064,6 +1064,9 @@
 <p>To use with <a href="https://ktlint.github.io/#getting-started">ktlint CLI</a>:
 <div class="highlight"><pre><span></span><code>ktlint<span class="w"> </span>-R<span class="w"> </span>ktlint-compose-&lt;VERSION&gt;-all.jar
 </code></pre></div></p>
+<p>There is also a much smaller <code>-slim.jar</code> that only contains the rules, relying on the ktlint CLI to provide ktlint and Kotlin. It must match the ktlint version the rules were compiled against (see the matrix below):
+<div class="highlight"><pre><span></span><code>ktlint<span class="w"> </span>-R<span class="w"> </span>ktlint-compose-&lt;VERSION&gt;-slim.jar
+</code></pre></div></p>
 <p>You can also use this uber jar with the <a href="https://plugins.jetbrains.com/plugin/15057-ktlint">ktlint IntelliJ plugin</a>, provided the rules are compiled against the same ktlint version. Configure the custom ruleset in the plugin's preferences.</p>
 <h2 id="supported-versions-matrix">Supported versions matrix<a class="headerlink" href="#supported-versions-matrix" title="Permanent link">&para;</a></h2>
 <table>
