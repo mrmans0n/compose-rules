@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 # Script to validate that the detekt CLI correctly detects compose-rules violations
-# when using the fat JAR as a plugin.
+# when using the fat JAR (default) or the slim JAR (pass `slim` as first argument) as a plugin.
 # Returns 0 if all expected violations are found, non-zero otherwise.
 
 set -euo pipefail
@@ -14,12 +14,20 @@ SAMPLE_DIR="$ROOT_DIR/samples/detekt-sample"
 BUILD_DIR="$ROOT_DIR/rules/detekt/build/libs"
 CACHE_DIR="$ROOT_DIR/.gradle/cli-cache"
 
+# Which plugin JAR to test: "all" (fat JAR) or "slim"
+JAR_KIND="${1:-all}"
+case "$JAR_KIND" in
+    all) GRADLE_TASK="shadowJar" ;;
+    slim) GRADLE_TASK="slimJar" ;;
+    *) echo "Usage: $0 [all|slim]" >&2; exit 2 ;;
+esac
+
 # Get detekt version from libs.versions.toml
 DETEKT_VERSION=$("$SCRIPT_DIR/get-version-from-toml.sh" detekt)
 DETEKT_CLI_URL="https://github.com/detekt/detekt/releases/download/v${DETEKT_VERSION}/detekt-cli-${DETEKT_VERSION}-all.jar"
 DETEKT_CLI_JAR="$CACHE_DIR/detekt-cli-${DETEKT_VERSION}-all.jar"
 
-echo "=== Testing detekt CLI ==="
+echo "=== Testing detekt CLI ($JAR_KIND JAR) ==="
 
 # Create cache directory if it doesn't exist
 mkdir -p "$CACHE_DIR"
@@ -33,14 +41,14 @@ else
     echo "Using cached detekt CLI ${DETEKT_VERSION}..."
 fi
 
-# Build the fat JAR if it doesn't exist
-FAT_JAR=$(find "$BUILD_DIR" -name "*-all.jar" 2>/dev/null | head -n 1 || true)
-if [[ -z "$FAT_JAR" ]]; then
-    echo "Building compose-rules detekt fat JAR..."
-    "$ROOT_DIR/gradlew" :rules:detekt:shadowJar -PuberJar > /dev/null 2>&1
-    FAT_JAR=$(find "$BUILD_DIR" -name "*-all.jar" | head -n 1)
+# Build the plugin JAR if it doesn't exist
+PLUGIN_JAR=$(find "$BUILD_DIR" -name "*-$JAR_KIND.jar" 2>/dev/null | head -n 1 || true)
+if [[ -z "$PLUGIN_JAR" ]]; then
+    echo "Building compose-rules detekt $JAR_KIND JAR..."
+    "$ROOT_DIR/gradlew" ":rules:detekt:$GRADLE_TASK" -PuberJar > /dev/null 2>&1
+    PLUGIN_JAR=$(find "$BUILD_DIR" -name "*-$JAR_KIND.jar" | head -n 1)
 else
-    echo "Using existing fat JAR: $FAT_JAR"
+    echo "Using existing $JAR_KIND JAR: $PLUGIN_JAR"
 fi
 
 echo "Running detekt CLI on sample project..."
@@ -50,7 +58,7 @@ set +e
 OUTPUT=$(java -jar "$DETEKT_CLI_JAR" \
     --input "$SAMPLE_DIR/src" \
     --config "$SAMPLE_DIR/detekt.yml" \
-    --plugins "$FAT_JAR" \
+    --plugins "$PLUGIN_JAR" \
     2>&1)
 EXIT_CODE=$?
 set -e
@@ -97,7 +105,7 @@ if [[ ${#MISSING_RULES[@]} -gt 0 ]]; then
     echo "  1. A rule is broken or disabled"
     echo "  2. The sample violation file was modified"
     echo "  3. The rule ID changed"
-    echo "  4. The fat JAR is not properly built"
+    echo "  4. The $JAR_KIND JAR is not properly built"
     echo ""
     echo "Full output:"
     echo "----------------------------------------"

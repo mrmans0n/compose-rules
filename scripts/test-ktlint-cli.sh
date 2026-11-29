@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 # Script to validate that the ktlint CLI correctly detects compose-rules violations
-# when using the ruleset JAR as a custom ruleset.
+# when using the all or slim JAR as a custom ruleset.
 # Returns 0 if all expected violations are found, non-zero otherwise.
 
 set -euo pipefail
@@ -14,12 +14,19 @@ SAMPLE_DIR="$ROOT_DIR/samples/ktlint-sample"
 BUILD_DIR="$ROOT_DIR/rules/ktlint/build/libs"
 CACHE_DIR="$ROOT_DIR/.gradle/cli-cache"
 
+JAR_KIND="${1:-all}"
+case "$JAR_KIND" in
+    all) GRADLE_TASK="shadowJar" ;;
+    slim) GRADLE_TASK="slimJar" ;;
+    *) echo "Usage: $0 [all|slim]" >&2; exit 2 ;;
+esac
+
 # Get ktlint version from libs.versions.toml
 KTLINT_VERSION=$("$SCRIPT_DIR/get-version-from-toml.sh" ktlint)
 KTLINT_CLI_URL="https://github.com/ktlint/ktlint/releases/download/${KTLINT_VERSION}/ktlint"
 KTLINT_CLI="$CACHE_DIR/ktlint-${KTLINT_VERSION}"
 
-echo "=== Testing ktlint CLI ==="
+echo "=== Testing ktlint CLI ($JAR_KIND JAR) ==="
 
 # Create cache directory if it doesn't exist
 mkdir -p "$CACHE_DIR"
@@ -35,9 +42,9 @@ else
 fi
 
 COMPOSE_RULES_VERSION=$(sed -n 's/^VERSION_NAME=//p' "$ROOT_DIR/gradle.properties")
-RULESET_JAR="$BUILD_DIR/ktlint-${COMPOSE_RULES_VERSION}-all.jar"
+RULESET_JAR="$BUILD_DIR/ktlint-${COMPOSE_RULES_VERSION}-$JAR_KIND.jar"
 if [[ ! -f "$RULESET_JAR" ]]; then
-    "$ROOT_DIR/gradlew" :rules:ktlint:shadowJar -PuberJar
+    "$ROOT_DIR/gradlew" ":rules:ktlint:$GRADLE_TASK" -PuberJar
 fi
 
 echo "Running ktlint CLI on sample project..."

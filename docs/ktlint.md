@@ -8,6 +8,8 @@ Download `ktlint-compose-<VERSION>-all.jar` from the Compose Rules release and l
 ktlint -R ktlint-compose-<VERSION>-all.jar
 ```
 
+The release also provides `ktlint-compose-<VERSION>-slim.jar` for the JVM CLI. Both JARs contain the Compose rules and use the ktlint and Kotlin classes supplied by the CLI. Use the matching ktlint version from the table below.
+
 To build the ruleset locally, run `./gradlew :rules:ktlint:shadowJar -PuberJar` and find it in `rules/ktlint/build/libs/`.
 
 ## Using with ktlint 1.x

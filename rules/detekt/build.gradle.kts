@@ -26,6 +26,15 @@ tasks.shadowJar {
     relocate("org.jetbrains.org", "shadow.org.jetbrains.org")
 }
 
+// Slim jar for CLI usage: only our own classes. The CLI already provides detekt, Kotlin and their deps.
+val slimJar by
+    tasks.registering(com.github.jengelman.gradle.plugins.shadow.tasks.ShadowJar::class) {
+        archiveClassifier = "slim"
+        from(sourceSets.main.map { it.output })
+        configurations = listOf(project.configurations.runtimeClasspath.get())
+        dependencies { include(project(projects.rules.commonDetekt.path)) }
+    }
+
 dependencies {
     api(libs.detekt.core)
     api(projects.rules.commonDetekt)

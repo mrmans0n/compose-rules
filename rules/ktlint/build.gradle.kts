@@ -32,6 +32,11 @@ tasks.withType<KotlinCompile>().configureEach {
     compilerOptions.jvmTarget.set(JvmTarget.JVM_17)
 }
 
+tasks.register<Jar>("slimJar") {
+    archiveClassifier = "slim"
+    from(sourceSets.main.map { it.output })
+}
+
 dependencies {
     api(libs.ktlint.cli.ruleset.core)
     // The alpha's PSI API references IntelliJ classes such as NlsSafe that are
