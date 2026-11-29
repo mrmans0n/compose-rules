@@ -130,8 +130,14 @@ jobs:
       - name: Test detekt CLI
         run: ./scripts/test-detekt-cli.sh
 
+      - name: Test detekt CLI (slim jar)
+        run: ./scripts/test-detekt-cli.sh slim
+
       - name: Test ktlint CLI
         run: ./scripts/test-ktlint-cli.sh
+
+      - name: Test ktlint CLI (slim jar)
+        run: ./scripts/test-ktlint-cli.sh slim
 
   deploy:
     if: github.event_name == 'push' && github.repository == 'mrmans0n/compose-rules'

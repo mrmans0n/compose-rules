@@ -32,6 +32,12 @@ The [releases](https://github.com/mrmans0n/compose-rules/releases) page contains
 detekt -p detekt-compose-<VERSION>-all.jar -c your/config/detekt.yml
 ```
 
+There is also a much smaller `-slim.jar` that only contains the rules, relying on the detekt CLI to provide detekt and Kotlin. It must match the detekt version the rules were compiled against (see the matrix above):
+
+```shell
+detekt -p detekt-compose-<VERSION>-slim.jar -c your/config/detekt.yml
+```
+
 For the IDE plugin, add the uber jar to the custom plugins list and enable the rules in the yml config.
 
 ## Enabling rules

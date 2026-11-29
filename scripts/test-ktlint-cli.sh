@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 # Script to validate that the ktlint CLI correctly detects compose-rules violations
-# when using the fat JAR as a custom ruleset.
+# when using the fat JAR (default) or the slim JAR (pass `slim` as first argument) as a custom ruleset.
 # Returns 0 if all expected violations are found, non-zero otherwise.
 
 set -euo pipefail
@@ -14,12 +14,20 @@ SAMPLE_DIR="$ROOT_DIR/samples/ktlint-sample"
 BUILD_DIR="$ROOT_DIR/rules/ktlint/build/libs"
 CACHE_DIR="$ROOT_DIR/.gradle/cli-cache"
 
+# Which plugin JAR to test: "all" (fat JAR) or "slim"
+JAR_KIND="${1:-all}"
+case "$JAR_KIND" in
+    all) GRADLE_TASK="shadowJar" ;;
+    slim) GRADLE_TASK="slimJar" ;;
+    *) echo "Usage: $0 [all|slim]" >&2; exit 2 ;;
+esac
+
 # Get ktlint version from libs.versions.toml
 KTLINT_VERSION=$("$SCRIPT_DIR/get-version-from-toml.sh" ktlint)
 KTLINT_CLI_URL="https://github.com/pinterest/ktlint/releases/download/${KTLINT_VERSION}/ktlint"
 KTLINT_CLI="$CACHE_DIR/ktlint-${KTLINT_VERSION}"
 
-echo "=== Testing ktlint CLI ==="
+echo "=== Testing ktlint CLI ($JAR_KIND JAR) ==="
 
 # Create cache directory if it doesn't exist
 mkdir -p "$CACHE_DIR"
@@ -34,14 +42,14 @@ else
     echo "Using cached ktlint CLI ${KTLINT_VERSION}..."
 fi
 
-# Build the fat JAR if it doesn't exist
-FAT_JAR=$(find "$BUILD_DIR" -name "*-all.jar" 2>/dev/null | head -n 1 || true)
-if [[ -z "$FAT_JAR" ]]; then
-    echo "Building compose-rules ktlint fat JAR..."
-    "$ROOT_DIR/gradlew" :rules:ktlint:shadowJar -PuberJar > /dev/null 2>&1
-    FAT_JAR=$(find "$BUILD_DIR" -name "*-all.jar" | head -n 1)
+# Build the plugin JAR if it doesn't exist
+PLUGIN_JAR=$(find "$BUILD_DIR" -name "*-$JAR_KIND.jar" 2>/dev/null | head -n 1 || true)
+if [[ -z "$PLUGIN_JAR" ]]; then
+    echo "Building compose-rules ktlint $JAR_KIND JAR..."
+    "$ROOT_DIR/gradlew" ":rules:ktlint:$GRADLE_TASK" -PuberJar > /dev/null 2>&1
+    PLUGIN_JAR=$(find "$BUILD_DIR" -name "*-$JAR_KIND.jar" | head -n 1)
 else
-    echo "Using existing fat JAR: $FAT_JAR"
+    echo "Using existing $JAR_KIND JAR: $PLUGIN_JAR"
 fi
 
 echo "Running ktlint CLI on sample project..."
@@ -50,7 +58,7 @@ echo "Running ktlint CLI on sample project..."
 # ktlint uses -R or --ruleset for custom rulesets
 set +e
 OUTPUT=$("$KTLINT_CLI" \
-    --ruleset="$FAT_JAR" \
+    --ruleset="$PLUGIN_JAR" \
     --editorconfig="$SAMPLE_DIR/.editorconfig" \
     "$SAMPLE_DIR/src/**/*.kt" \
     2>&1)
@@ -98,7 +106,7 @@ if [[ ${#MISSING_RULES[@]} -gt 0 ]]; then
     echo "  1. A rule is broken or disabled"
     echo "  2. The sample violation file was modified"
     echo "  3. The rule ID changed"
-    echo "  4. The fat JAR is not properly built"
+    echo "  4. The $JAR_KIND JAR is not properly built"
     echo ""
     echo "Full output:"
     echo "----------------------------------------"
