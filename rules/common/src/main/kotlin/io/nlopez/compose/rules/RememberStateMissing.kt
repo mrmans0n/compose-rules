@@ -30,6 +30,7 @@ class RememberStateMissing : ComposeKtVisitor {
     companion object {
         private val MethodsThatNeedRemembering =
             setOf(
+                "computedStateOf",
                 "derivedStateOf",
                 "mutableStateOf",
                 // Primitives
