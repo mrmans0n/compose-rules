@@ -446,6 +446,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#do-not-write-to-state-in-computedstateof" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Do not write to state in computedStateOf
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#back-composable-vars-with-state" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1064,6 +1075,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#do-not-write-to-state-in-computedstateof" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Do not write to state in computedStateOf
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#back-composable-vars-with-state" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1670,6 +1692,26 @@
 <p>More information: <a href="https://developer.android.com/reference/kotlin/androidx/compose/runtime/package-summary#computedStateOf(androidx.compose.runtime.SnapshotMutationPolicy,kotlin.Function0)">computedStateOf</a>, <a href="https://doveletter.dev/articles/computedstateof-vs-derivedstateof">computedStateOf vs derivedStateOf, by Jaewoong Eum</a></p>
 <div class="admonition info">
 <p><span class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14c1.11 0 2-.89 2-2V5a2 2 0 0 0-2-2M9.71 18l-1.42-1.41L12.88 12 8.29 7.41 9.71 6l6 6z"/></svg></span> <a href="https://github.com/mrmans0n/compose-rules/blob/main/rules/common/src/main/kotlin/io/nlopez/compose/rules/ComputedStateNeverEqualPolicy.kt">compose:computed-state-never-equal-policy-check</a> ktlint <span class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14c1.11 0 2-.89 2-2V5a2 2 0 0 0-2-2M9.71 18l-1.42-1.41L12.88 12 8.29 7.41 9.71 6l6 6z"/></svg></span> <a href="https://github.com/mrmans0n/compose-rules/blob/main/rules/common/src/main/kotlin/io/nlopez/compose/rules/ComputedStateNeverEqualPolicy.kt">ComputedStateNeverEqualPolicy</a> detekt</p>
+</div>
+<h3 id="do-not-write-to-state-in-computedstateof">Do not write to state in computedStateOf<a class="headerlink" href="#do-not-write-to-state-in-computedstateof" title="Permanent link">&para;</a></h3>
+<p>The calculation of <code>computedStateOf</code> runs in a read-only snapshot. Unlike with <code>derivedStateOf</code>, writing to any state in it (even a debug counter) throws an <code>IllegalStateException</code> at runtime, so be extra careful when migrating from <code>derivedStateOf</code> to <code>computedStateOf</code>.</p>
+<div class="highlight"><pre><span></span><code><span class="c1">// ❌ Throws when the value is read</span>
+<span class="kd">var</span><span class="w"> </span><span class="nv">calculations</span><span class="w"> </span><span class="k">by</span><span class="w"> </span><span class="n">remember</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">mutableIntStateOf</span><span class="p">(</span><span class="m">0</span><span class="p">)</span><span class="w"> </span><span class="p">}</span>
+<span class="kd">val</span><span class="w"> </span><span class="nv">showScrollToTop</span><span class="w"> </span><span class="k">by</span><span class="w"> </span><span class="n">remember</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">computedStateOf</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="n">calculations</span><span class="o">++</span>
+<span class="w">        </span><span class="n">listState</span><span class="p">.</span><span class="na">firstVisibleItemIndex</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="m">0</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="c1">// ✅ The calculation only reads state</span>
+<span class="kd">val</span><span class="w"> </span><span class="nv">showScrollToTop</span><span class="w"> </span><span class="k">by</span><span class="w"> </span><span class="n">remember</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">computedStateOf</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">listState</span><span class="p">.</span><span class="na">firstVisibleItemIndex</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="m">0</span><span class="w"> </span><span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div>
+<p>This rule is detekt-only and uses detekt's analysis API. It finds direct writes (assignments and increments of state values or state-delegated properties) in the calculation, but not writes that happen in functions called from it.</p>
+<div class="admonition info">
+<p><span class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14c1.11 0 2-.89 2-2V5a2 2 0 0 0-2-2M9.71 18l-1.42-1.41L12.88 12 8.29 7.41 9.71 6l6 6z"/></svg></span> <a href="https://github.com/mrmans0n/compose-rules/blob/main/rules/detekt/src/main/kotlin/io/nlopez/compose/rules/detekt/ComputedStateWriteCheck.kt">ComputedStateWrite</a> detekt</p>
 </div>
 <h3 id="back-composable-vars-with-state">Back composable vars with State<a class="headerlink" href="#back-composable-vars-with-state" title="Permanent link">&para;</a></h3>
 <p>Local <code>var</code> properties in composable scopes are not observable by Compose unless they are backed by snapshot state. If a <code>var</code> changes without going through <code>State</code>, Compose cannot automatically recompose the UI that depends on it.</p>
