@@ -10,6 +10,7 @@ import dev.detekt.api.Finding
 import dev.detekt.api.RequiresAnalysisApi
 import dev.detekt.api.Rule
 import dev.detekt.api.RuleName
+import dev.detekt.api.valueOrNull
 import io.nlopez.compose.core.util.definedInInterface
 import java.net.URI
 import org.jetbrains.kotlin.analysis.api.KaExperimentalApi
@@ -60,7 +61,7 @@ class MissingNonRestartableComposableCheck(config: Config) :
 
     override val ruleName: RuleName = RuleName("MissingNonRestartableComposable")
 
-    private val ignoresPreviews = config.valueOrDefault("ignoresPreviews", true)
+    private val ignoresPreviews = config.valueOrNull<Boolean>("ignoresPreviews") ?: true
 
     override fun visitNamedFunction(function: KtNamedFunction) {
         super.visitNamedFunction(function)

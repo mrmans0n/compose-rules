@@ -11,9 +11,11 @@ import org.junit.jupiter.params.ParameterizedTest
 import org.junit.jupiter.params.provider.ValueSource
 
 class ViewModelInjectionCheckTest {
+    // Lint only: since detekt 2.0.0-alpha.7, rules that can correct do so by default.
     private val testConfig =
         TestConfig(
             "viewModelFactories" to listOf("bananaViewModel", "potatoViewModel"),
+            "autoCorrect" to false,
         )
     private val rule = ViewModelInjectionCheck(testConfig)
 
