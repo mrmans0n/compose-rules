@@ -50,3 +50,13 @@ dependencies {
     testImplementation(libs.kaml)
     testImplementation(libs.kotlin.compiler.detekt)
 }
+
+// detekt 2 runs on JVM 17+, and its reified Config extensions are inline functions built for JVM 17.
+java {
+    sourceCompatibility = JavaVersion.VERSION_17
+    targetCompatibility = JavaVersion.VERSION_17
+}
+
+tasks.withType<org.jetbrains.kotlin.gradle.tasks.KotlinCompile>().configureEach {
+    compilerOptions.jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17)
+}
