@@ -2,8 +2,8 @@
 // SPDX-License-Identifier: Apache-2.0
 package io.nlopez.compose.rules.detekt
 
-import dev.detekt.api.Config
 import dev.detekt.api.SourceLocation
+import dev.detekt.test.TestConfig
 import dev.detekt.test.lint
 import io.nlopez.compose.rules.PreviewPublic
 import org.intellij.lang.annotations.Language
@@ -11,7 +11,8 @@ import org.junit.jupiter.api.Test
 
 class PreviewPublicCheckTest {
 
-    private val rule = PreviewPublicCheck(Config.empty)
+    // Lint only: since detekt 2.0.0-alpha.7, rules that can correct do so by default.
+    private val rule = PreviewPublicCheck(TestConfig("autoCorrect" to false))
 
     @Test
     fun `passes for non-preview public composables`() {

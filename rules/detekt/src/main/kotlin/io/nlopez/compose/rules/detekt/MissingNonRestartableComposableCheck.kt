@@ -60,7 +60,7 @@ class MissingNonRestartableComposableCheck(config: Config) :
 
     override val ruleName: RuleName = RuleName("MissingNonRestartableComposable")
 
-    private val ignoresPreviews = config.valueOrDefault("ignoresPreviews", true)
+    private val ignoresPreviews = config.valueOrNull("ignoresPreviews", Boolean::class) ?: true
 
     override fun visitNamedFunction(function: KtNamedFunction) {
         super.visitNamedFunction(function)
