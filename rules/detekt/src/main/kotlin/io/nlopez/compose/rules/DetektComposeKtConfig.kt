@@ -3,6 +3,7 @@
 package io.nlopez.compose.rules
 
 import dev.detekt.api.Config
+import dev.detekt.api.valueOrNull
 import io.nlopez.compose.core.ComposeKtConfig
 
 /**
@@ -15,18 +16,12 @@ internal class DetektComposeKtConfig(private val config: Config) : ComposeKtConf
     @Suppress("UNCHECKED_CAST")
     private fun <T : Any> valueOrPut(key: String, value: () -> T?): T? = cache.getOrPut(key) { value() } as? T
 
-    override fun getInt(key: String, default: Int): Int =
-        valueOrPut(key) { config.valueOrDefault(key, default) } ?: default
+    override fun getInt(key: String, default: Int): Int = valueOrPut(key) { config.valueOrNull<Int>(key) } ?: default
 
     override fun getString(key: String, default: String?): String? =
-        valueOrPut(key) {
-            if (default == null) {
-                config.valueOrNull(key)
-            } else {
-                config.valueOrDefault(key, default)
-            }
-        }
+        valueOrPut(key) { config.valueOrNull<String>(key) } ?: default
 
+    @Suppress("UNCHECKED_CAST")
     override fun getList(key: String, default: List<String>): List<String> =
         valueOrPut(key) {
             try {
@@ -34,13 +29,19 @@ internal class DetektComposeKtConfig(private val config: Config) : ComposeKtConf
                 config.valueOrNull<List<String>>(key)
             } catch (e: ClassCastException) {
                 // Fall back to string parsing for backward compatibility
-                config.valueOrNull<String>(key)?.split(',', ';')?.map { it.trim() }?.filter { it.isNotEmpty() }
+                getCommaSeparatedList(key)
+            } catch (e: IllegalArgumentException) {
+                // Since detekt 2.0.0-alpha.7, YamlConfig reports a type mismatch as an IllegalArgumentException
+                getCommaSeparatedList(key)
             } ?: default
         } ?: default
+
+    private fun getCommaSeparatedList(key: String): List<String>? =
+        config.valueOrNull<String>(key)?.split(',', ';')?.map { it.trim() }?.filter { it.isNotEmpty() }
 
     override fun getSet(key: String, default: Set<String>): Set<String> =
         valueOrPut(key) { getList(key, default.toList()).toSet() } ?: default
 
     override fun getBoolean(key: String, default: Boolean): Boolean =
-        valueOrPut(key) { config.valueOrDefault(key, default) } ?: default
+        valueOrPut(key) { config.valueOrNull<Boolean>(key) } ?: default
 }

@@ -61,6 +61,32 @@ More information: [computedStateOf](https://developer.android.com/reference/kotl
 
     :material-chevron-right-box: [compose:computed-state-never-equal-policy-check](https://github.com/mrmans0n/compose-rules/blob/main/rules/common/src/main/kotlin/io/nlopez/compose/rules/ComputedStateNeverEqualPolicy.kt) ktlint :material-chevron-right-box: [ComputedStateNeverEqualPolicy](https://github.com/mrmans0n/compose-rules/blob/main/rules/common/src/main/kotlin/io/nlopez/compose/rules/ComputedStateNeverEqualPolicy.kt) detekt
 
+### Do not write to state in computedStateOf
+
+The calculation of `computedStateOf` runs in a read-only snapshot. Unlike with `derivedStateOf`, writing to any state in it (even a debug counter) throws an `IllegalStateException` at runtime, so be extra careful when migrating from `derivedStateOf` to `computedStateOf`.
+
+```kotlin
+// ❌ Throws when the value is read
+var calculations by remember { mutableIntStateOf(0) }
+val showScrollToTop by remember {
+    computedStateOf {
+        calculations++
+        listState.firstVisibleItemIndex > 0
+    }
+}
+
+// ✅ The calculation only reads state
+val showScrollToTop by remember {
+    computedStateOf { listState.firstVisibleItemIndex > 0 }
+}
+```
+
+This rule is detekt-only and uses detekt's analysis API. It finds direct writes (assignments and increments of state values or state-delegated properties) in the calculation, but not writes that happen in functions called from it.
+
+!!! info ""
+
+    :material-chevron-right-box: [ComputedStateWrite](https://github.com/mrmans0n/compose-rules/blob/main/rules/detekt/src/main/kotlin/io/nlopez/compose/rules/detekt/ComputedStateWriteCheck.kt) detekt
+
 ### Back composable vars with State
 
 Local `var` properties in composable scopes are not observable by Compose unless they are backed by snapshot state. If a `var` changes without going through `State`, Compose cannot automatically recompose the UI that depends on it.

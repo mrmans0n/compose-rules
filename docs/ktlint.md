@@ -48,7 +48,7 @@ See [Spotless Ktlint Integration](https://github.com/diffplug/spotless/tree/main
 
 | Version | Ktlint version | Kotlin (Syntax) |
 |---------|----------------|-----------------|
-| 0.6.9   | 2.0.0-ALPHA-5  | 2.5.0 RC        |
+| 0.6.10  | 2.0.0-ALPHA-5  | 2.5.0 RC        |
 | 0.4.28+ | 1.8.0          | 2.2.21          |
 | 0.4.26+ | 1.7.1          | 2.2.0           |
 | 0.4.25  | 1.7.0          | 2.2.0           |

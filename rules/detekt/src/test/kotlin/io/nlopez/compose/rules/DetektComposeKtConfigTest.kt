@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 package io.nlopez.compose.rules
 
+import dev.detekt.core.config.YamlConfig
 import dev.detekt.test.TestConfig
 import org.assertj.core.api.AssertionsForInterfaceTypes.assertThat
 import org.junit.jupiter.api.Test
@@ -50,5 +51,13 @@ class DetektComposeKtConfigTest {
     fun `returns booleans from Config, and default values when unset`() {
         assertThat(config.getBoolean("myBool", false)).isTrue()
         assertThat(config.getBoolean("myOtherBool", false)).isFalse()
+    }
+
+    @Test
+    fun `returns lists from a YAML config written as comma separated strings`() {
+        // Unlike TestConfig, YamlConfig reports a type mismatch as an IllegalArgumentException since detekt
+        // 2.0.0-alpha.7
+        val yamlConfig = DetektComposeKtConfig(YamlConfig.load("myList: a,b,c,a".reader()))
+        assertThat(yamlConfig.getList("myList", emptyList())).containsExactly("a", "b", "c", "a")
     }
 }
