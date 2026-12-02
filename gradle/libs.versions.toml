@@ -8,7 +8,7 @@ junit = "5.14.5"
 junit-platform = "1.14.5"
 
 # Compose BOM (for samples)
-compose-bom = "2026.11.01"
+compose-bom = "2026.12.00"
 
 [libraries]
 ktrs = "io.github.hexay:ktrs:0.5.3"
