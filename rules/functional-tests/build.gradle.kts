@@ -29,10 +29,6 @@ dependencies {
 
     functionalTestRuntimeOnly(libs.junit5.engine)
     functionalTestRuntimeOnly(libs.junit5.platform.launcher)
-
-    // Include the actual rule projects to access their JARs
-    functionalTestImplementation(projects.rules.detekt)
-    functionalTestImplementation(projects.rules.ktlint)
 }
 
 // Read versions from files
@@ -81,14 +77,4 @@ val functionalTest by
 
 tasks.check {
     dependsOn(functionalTest)
-}
-
-// Depends on :rules:detekt, which targets JVM 17.
-java {
-    sourceCompatibility = JavaVersion.VERSION_17
-    targetCompatibility = JavaVersion.VERSION_17
-}
-
-tasks.withType<org.jetbrains.kotlin.gradle.tasks.KotlinCompile>().configureEach {
-    compilerOptions.jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17)
 }
