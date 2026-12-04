@@ -1,6 +1,6 @@
 #!/usr/bin/env kotlin
 
-@file:DependsOn("org.apache.velocity:velocity-engine-core:2.4.1")
+@file:DependsOn("org.apache.velocity:velocity-engine-core:2.5")
 @file:DependsOn("org.yaml:snakeyaml:2.7")
 
 import org.apache.velocity.VelocityContext
