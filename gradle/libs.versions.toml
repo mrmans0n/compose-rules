@@ -1,7 +1,7 @@
 [versions]
 kotlin = "2.4.0" # Used for the code of the rules
-ktlint = "2.0.0-ALPHA-5"
-kotlin-ktlint = "2.5.0-RC" # Match the dependencies published by ktlint
+ktlint = "2.0.0"
+kotlin-ktlint = "2.5.0" # Match the dependencies published by ktlint
 detekt = "2.0.0-alpha.7"
 kotlin-detekt = "2.4.10" # Update only when detekt version updates
 junit = "5.14.5"
