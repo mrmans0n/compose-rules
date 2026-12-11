@@ -43,7 +43,7 @@ allprojects {
     plugins.withType<JavaPlugin> {
         extensions.configure<JavaPluginExtension> {
             toolchain {
-                languageVersion.set(JavaLanguageVersion.of(24))
+                languageVersion.set(JavaLanguageVersion.of(25))
             }
             targetCompatibility = JavaVersion.VERSION_11
             sourceCompatibility = JavaVersion.VERSION_11
