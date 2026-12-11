@@ -3,10 +3,10 @@
 package io.nlopez.compose.core.util
 
 import com.intellij.psi.impl.source.tree.CompositeElement
-import com.intellij.psi.impl.source.tree.ElementType
 import com.intellij.psi.impl.source.tree.LeafPsiElement
 import com.intellij.psi.impl.source.tree.PsiWhiteSpaceImpl
 import org.jetbrains.kotlin.KtNodeTypes
+import org.jetbrains.kotlin.lexer.KtTokens
 import org.jetbrains.kotlin.psi.KtImportList
 import org.jetbrains.kotlin.psi.psiUtil.children
 
@@ -30,13 +30,13 @@ fun KtImportList.addImports(vararg imports: String) {
     imports.forEach { import ->
         val newImport =
             CompositeElement(KtNodeTypes.IMPORT_DIRECTIVE).apply {
-                rawAddChildren(LeafPsiElement(ElementType.IMPORT_KEYWORD, "import"))
-                rawAddChildren(LeafPsiElement(ElementType.WHITE_SPACE, " "))
+                rawAddChildren(LeafPsiElement(KtTokens.IMPORT_KEYWORD, "import"))
+                rawAddChildren(LeafPsiElement(KtTokens.WHITE_SPACE, " "))
                 import.split('.').forEachIndexed { index, s ->
                     if (index != 0) {
-                        rawAddChildren(LeafPsiElement(ElementType.DOT, "."))
+                        rawAddChildren(LeafPsiElement(KtTokens.DOT, "."))
                     }
-                    rawAddChildren(LeafPsiElement(ElementType.IDENTIFIER, s))
+                    rawAddChildren(LeafPsiElement(KtTokens.IDENTIFIER, s))
                 }
             }
         node.addChild(newImport, null)

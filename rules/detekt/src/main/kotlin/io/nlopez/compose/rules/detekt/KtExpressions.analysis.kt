@@ -1,16 +1,18 @@
 // Copyright 2026 Nacho Lopez
 // SPDX-License-Identifier: Apache-2.0
+@file:OptIn(KaExperimentalApi::class)
+
 package io.nlopez.compose.rules.detekt
 
-import org.jetbrains.kotlin.analysis.api.analyze
+import org.jetbrains.kotlin.analysis.api.KaExperimentalApi
 import org.jetbrains.kotlin.analysis.api.components.resolveToCall
-import org.jetbrains.kotlin.analysis.api.components.resolveToSymbol
 import org.jetbrains.kotlin.analysis.api.resolution.KaVariableAccessCall
+import org.jetbrains.kotlin.analysis.api.resolution.resolveSuccessfulSymbol
 import org.jetbrains.kotlin.analysis.api.resolution.successfulFunctionCallOrNull
 import org.jetbrains.kotlin.analysis.api.resolution.symbol
+import org.jetbrains.kotlin.analysis.api.session.analyze
 import org.jetbrains.kotlin.analysis.api.symbols.KaSymbolOrigin
 import org.jetbrains.kotlin.analysis.api.symbols.sourcePsiSafe
-import org.jetbrains.kotlin.idea.references.mainReference
 import org.jetbrains.kotlin.psi.KtBinaryExpression
 import org.jetbrains.kotlin.psi.KtElement
 import org.jetbrains.kotlin.psi.KtExpression
@@ -24,10 +26,10 @@ internal fun KtExpression.isSameResolvedValueAs(other: KtExpression): Boolean = 
                 fun KtExpression.resolvedValueKey(): ResolvedValueKey? {
                     val symbol =
                         when (this) {
-                            is KtSimpleNameExpression -> mainReference.resolveToSymbol()
+                            is KtSimpleNameExpression -> resolveSuccessfulSymbol()
 
                             is KtQualifiedExpression ->
-                                (selectorExpression as? KtSimpleNameExpression)?.mainReference?.resolveToSymbol()
+                                (selectorExpression as? KtSimpleNameExpression)?.resolveSuccessfulSymbol()
 
                             else -> (resolveToCall() as? KaVariableAccessCall)?.signature?.symbol
                         } ?: return null
@@ -44,7 +46,7 @@ internal fun KtExpression.isSameResolvedValueAs(other: KtExpression): Boolean = 
                 private fun KtExpression.resolvedReceiverKey(): Any? =
                     when (this) {
                         is KtSimpleNameExpression -> {
-                            val symbol = mainReference.resolveToSymbol() ?: return null
+                            val symbol = resolveSuccessfulSymbol() ?: return null
                             symbol.sourcePsiSafe<KtElement>() ?: symbol
                         }
 

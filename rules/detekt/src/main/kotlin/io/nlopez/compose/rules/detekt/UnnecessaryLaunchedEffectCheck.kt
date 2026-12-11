@@ -13,28 +13,29 @@ import dev.detekt.api.RuleName
 import dev.detekt.api.config
 import java.net.URI
 import org.jetbrains.kotlin.analysis.api.KaExperimentalApi
-import org.jetbrains.kotlin.analysis.api.analyze
-import org.jetbrains.kotlin.analysis.api.components.allSupertypes
-import org.jetbrains.kotlin.analysis.api.components.expectedType
-import org.jetbrains.kotlin.analysis.api.components.expressionType
-import org.jetbrains.kotlin.analysis.api.components.functionType
 import org.jetbrains.kotlin.analysis.api.components.resolveToCall
-import org.jetbrains.kotlin.analysis.api.components.resolveToSymbol
-import org.jetbrains.kotlin.analysis.api.components.type
+import org.jetbrains.kotlin.analysis.api.expressions.expectedType
+import org.jetbrains.kotlin.analysis.api.expressions.expressionType
+import org.jetbrains.kotlin.analysis.api.expressions.functionType
 import org.jetbrains.kotlin.analysis.api.resolution.KaCall
 import org.jetbrains.kotlin.analysis.api.resolution.KaDelegatedPropertyCall
 import org.jetbrains.kotlin.analysis.api.resolution.KaForLoopCall
 import org.jetbrains.kotlin.analysis.api.resolution.KaFunctionCall
-import org.jetbrains.kotlin.analysis.api.resolution.KaSingleCall
+import org.jetbrains.kotlin.analysis.api.resolution.KaSimpleCall
 import org.jetbrains.kotlin.analysis.api.resolution.KaVariableAccessCall
+import org.jetbrains.kotlin.analysis.api.resolution.resolveSuccessfulSymbol
 import org.jetbrains.kotlin.analysis.api.resolution.successfulCallOrNull
 import org.jetbrains.kotlin.analysis.api.resolution.symbol
+import org.jetbrains.kotlin.analysis.api.session.analyze
 import org.jetbrains.kotlin.analysis.api.symbols.KaNamedFunctionSymbol
 import org.jetbrains.kotlin.analysis.api.symbols.KaPropertySymbol
+import org.jetbrains.kotlin.analysis.api.symbols.findTopLevelCallables
 import org.jetbrains.kotlin.analysis.api.symbols.sourcePsiSafe
 import org.jetbrains.kotlin.analysis.api.types.KaFunctionType
+import org.jetbrains.kotlin.analysis.api.types.allSupertypes
+import org.jetbrains.kotlin.analysis.api.types.isMarkedNullable
 import org.jetbrains.kotlin.analysis.api.types.symbol
-import org.jetbrains.kotlin.idea.references.mainReference
+import org.jetbrains.kotlin.analysis.api.types.type
 import org.jetbrains.kotlin.lexer.KtTokens
 import org.jetbrains.kotlin.name.Name
 import org.jetbrains.kotlin.psi.KtArrayAccessExpression
@@ -233,7 +234,7 @@ class UnnecessaryLaunchedEffectCheck(config: Config) :
                     return@analyze true
                 }
                 val property =
-                    (this@usesCoroutineScope as? KtNameReferenceExpression)?.mainReference?.resolveToSymbol()
+                    (this@usesCoroutineScope as? KtNameReferenceExpression)?.resolveSuccessfulSymbol()
                         as? KaPropertySymbol
                 if (
                     !hasExplicitReceiver() &&
@@ -256,7 +257,7 @@ class UnnecessaryLaunchedEffectCheck(config: Config) :
                     return@analyze true
                 }
                 val function =
-                    (this@usesCoroutineScope as? KtNameReferenceExpression)?.mainReference?.resolveToSymbol()
+                    (this@usesCoroutineScope as? KtNameReferenceExpression)?.resolveSuccessfulSymbol()
                         as? KaNamedFunctionSymbol ?: return@analyze false
                 !hasExplicitReceiver() &&
                     !isInsideNestedExternalReceiverLambda(effectBody) &&
@@ -867,7 +868,7 @@ class UnnecessaryLaunchedEffectCheck(config: Config) :
             val variableAccess = this@resolvedLocalProperty.resolveToCall() as? KaVariableAccessCall
             val variableAccessProperty = variableAccess?.signature?.symbol as? KaPropertySymbol
             variableAccessProperty?.sourcePsiSafe<KtProperty>()
-                ?: mainReference.resolveToSymbol()?.sourcePsiSafe<KtProperty>()
+                ?: resolveSuccessfulSymbol()?.sourcePsiSafe<KtProperty>()
         }
     }
         .getOrNull()
@@ -888,7 +889,7 @@ class UnnecessaryLaunchedEffectCheck(config: Config) :
         localFunctions: Set<KtNamedFunction>,
     ): KtNamedFunction? = runCatching {
         analyze(this) {
-            (callableReference.mainReference.resolveToSymbol() as? KaNamedFunctionSymbol)
+            (callableReference.resolveSuccessfulSymbol() as? KaNamedFunctionSymbol)
                 ?.sourcePsiSafe<KtNamedFunction>()
                 ?.takeIf { function -> function in localFunctions }
                 ?: resolveToCall()
@@ -924,7 +925,7 @@ class UnnecessaryLaunchedEffectCheck(config: Config) :
         return hasEffectCoroutineScopeReceiver || hasConfiguredReceiverType()
     }
 
-    private fun KaSingleCall<*, *>.hasCoroutineScopeReceiver(
+    private fun KaSimpleCall<*, *>.hasCoroutineScopeReceiver(
         includeFunctionReceivers: Boolean = true,
         includeContextArguments: Boolean = true,
     ): Boolean =
@@ -976,12 +977,12 @@ class UnnecessaryLaunchedEffectCheck(config: Config) :
     private fun KaFunctionCall<*>.isConfiguredCall(): Boolean =
         (symbol as? KaNamedFunctionSymbol)?.callableId?.asSingleFqName()?.asString() in allowedCallNamesSet
 
-    private fun KaSingleCall<*, *>.hasConfiguredReceiverType(): Boolean =
+    private fun KaSimpleCall<*, *>.hasConfiguredReceiverType(): Boolean =
         receiverTypes()
             .mapNotNull { type -> type.symbol?.classId?.asSingleFqName()?.asString() }
             .any { type -> type in allowedCallReceiverTypesSet }
 
-    private fun KaSingleCall<*, *>.receiverTypes(
+    private fun KaSimpleCall<*, *>.receiverTypes(
         includeFunctionReceivers: Boolean = true,
         includeContextArguments: Boolean = true,
     ) =

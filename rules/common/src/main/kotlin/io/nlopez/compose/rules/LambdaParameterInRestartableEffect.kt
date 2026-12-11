@@ -81,7 +81,7 @@ class LambdaParameterInRestartableEffect : ComposeKtVisitor {
                                     }
                                 }
                                 .mapNotNull { it.calleeExpression?.text }
-                                .filter { it in lambdaParameterNames }
+                                .filter { name: String -> name in lambdaParameterNames }
 
                         // Lambdas being tossed around to other methods
                         val forwarded = callExpressions.flatMap {
@@ -118,14 +118,14 @@ class LambdaParameterInRestartableEffect : ComposeKtVisitor {
                     .mapNotNull { it.getArgumentExpression() }
                     .filterIsInstance<KtReferenceExpression>()
                     .map { it.text }
-                    .filter { it in usedLambdaParameterNames }
+                    .filter { name: String -> name in usedLambdaParameterNames }
                     .toSet()
 
             val shadowedParameters =
                 effects
                     .flatMap { effect ->
-                        usedLambdaParameterNames.filter {
-                            effect.findShadowingRedeclarations(parameterName = it, stopAt = composable).any()
+                        usedLambdaParameterNames.filter { name: String ->
+                            effect.findShadowingRedeclarations(parameterName = name, stopAt = composable).any()
                         }
                     }
                     .toSet()

@@ -6,7 +6,9 @@ import dev.detekt.api.Config
 import dev.detekt.api.SourceLocation
 import dev.detekt.test.TestConfig
 import dev.detekt.test.lint
+import dev.detekt.test.utils.compileContentForTest
 import io.nlopez.compose.rules.PreviewNaming
+import org.assertj.core.api.Assertions.assertThat
 import org.intellij.lang.annotations.Language
 import org.junit.jupiter.api.Test
 
@@ -76,6 +78,56 @@ class PreviewNamingCheckTest {
         for (error in errors) {
             assertThat(error).hasMessage(PreviewNaming.PreviewDoesNotContainPreview)
         }
+    }
+
+    @Test
+    fun `autocorrects by renaming the function`() {
+        @Language("kotlin")
+        val code =
+            """
+            @Preview
+            @Composable
+            fun A() { }
+            """
+                .trimIndent()
+
+        val file = compileContentForTest(code)
+        PreviewNamingCheck(TestConfig("autoCorrect" to true)).lint(file)
+
+        assertThat(file.text)
+            .isEqualTo(
+                """
+                @Preview
+                @Composable
+                fun APreview() { }
+                """
+                    .trimIndent(),
+            )
+    }
+
+    @Test
+    fun `autocorrect keeps the backticks of an escaped name`() {
+        @Language("kotlin")
+        val code =
+            """
+            @Preview
+            @Composable
+            fun `Hello world`() { }
+            """
+                .trimIndent()
+
+        val file = compileContentForTest(code)
+        PreviewNamingCheck(TestConfig("autoCorrect" to true)).lint(file)
+
+        assertThat(file.text)
+            .isEqualTo(
+                """
+                @Preview
+                @Composable
+                fun `Hello worldPreview`() { }
+                """
+                    .trimIndent(),
+            )
     }
 
     @Test

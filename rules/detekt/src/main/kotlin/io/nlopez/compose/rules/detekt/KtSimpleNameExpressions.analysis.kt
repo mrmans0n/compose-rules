@@ -1,17 +1,20 @@
 // Copyright 2026 Nacho Lopez
 // SPDX-License-Identifier: Apache-2.0
+@file:OptIn(KaExperimentalApi::class)
+
 package io.nlopez.compose.rules.detekt
 
-import org.jetbrains.kotlin.analysis.api.analyze
-import org.jetbrains.kotlin.analysis.api.components.expressionType
+import org.jetbrains.kotlin.analysis.api.KaExperimentalApi
 import org.jetbrains.kotlin.analysis.api.components.resolveToCall
-import org.jetbrains.kotlin.analysis.api.components.resolveToSymbol
+import org.jetbrains.kotlin.analysis.api.expressions.expressionType
 import org.jetbrains.kotlin.analysis.api.resolution.KaVariableAccessCall
+import org.jetbrains.kotlin.analysis.api.resolution.resolveSuccessfulSymbol
+import org.jetbrains.kotlin.analysis.api.session.analyze
 import org.jetbrains.kotlin.analysis.api.symbols.KaPropertySymbol
 import org.jetbrains.kotlin.analysis.api.symbols.sourcePsiSafe
 import org.jetbrains.kotlin.analysis.api.symbols.symbol
+import org.jetbrains.kotlin.analysis.api.types.allSupertypes
 import org.jetbrains.kotlin.analysis.api.types.symbol
-import org.jetbrains.kotlin.idea.references.mainReference
 import org.jetbrains.kotlin.lexer.KtTokens
 import org.jetbrains.kotlin.psi.KtBinaryExpression
 import org.jetbrains.kotlin.psi.KtDotQualifiedExpression
@@ -22,7 +25,7 @@ import org.jetbrains.kotlin.psi.KtSimpleNameExpression
 internal fun KtSimpleNameExpression.isResolvedReadOf(property: KtProperty): Boolean = runCatching {
     analyze(this) {
         val propertySymbol = property.symbol
-        val referenceSymbol = this@isResolvedReadOf.mainReference.resolveToSymbol()
+        val referenceSymbol = this@isResolvedReadOf.resolveSuccessfulSymbol()
         if (referenceSymbol == propertySymbol || referenceSymbol?.sourcePsiSafe<KtProperty>() == property) {
             return@analyze true
         }
@@ -38,7 +41,7 @@ internal fun KtSimpleNameExpression.resolvedPropertyInitializer(): KtExpression?
 
 internal fun KtSimpleNameExpression.resolvedLocalImmutableProperty(): KtProperty? = runCatching {
     analyze(this) {
-        mainReference.resolveToSymbol()?.sourcePsiSafe<KtProperty>()?.takeIf { property ->
+        resolveSuccessfulSymbol()?.sourcePsiSafe<KtProperty>()?.takeIf { property ->
             property.isLocal && !property.isVar
         }
     }
@@ -70,7 +73,7 @@ internal fun KtSimpleNameExpression.isDelegatedComposeStateRead(): Boolean = run
         val property =
             ((resolveToCall() as? KaVariableAccessCall)?.signature?.symbol as? KaPropertySymbol)?.sourcePsiSafe<
                 KtProperty,
-            >() ?: mainReference.resolveToSymbol()?.sourcePsiSafe<KtProperty>() ?: return@analyze false
+            >() ?: resolveSuccessfulSymbol()?.sourcePsiSafe<KtProperty>() ?: return@analyze false
         val delegateExpression = property.delegateExpression ?: return@analyze false
         val delegateType = delegateExpression.expressionType ?: return@analyze false
         delegateType.symbol?.classId?.asSingleFqName() in ComposeStateFqNames ||
@@ -88,7 +91,7 @@ private fun KtSimpleNameExpression.resolvedPropertyRead(
     analyze(this) {
         val property =
             ((resolveToCall() as? KaVariableAccessCall)?.signature?.symbol as? KaPropertySymbol)
-                ?: mainReference.resolveToSymbol() as? KaPropertySymbol
+                ?: resolveSuccessfulSymbol() as? KaPropertySymbol
                 ?: return@analyze false
         symbolPredicate(property) || property.sourcePsiSafe<KtProperty>()?.let(sourcePredicate) == true
     }

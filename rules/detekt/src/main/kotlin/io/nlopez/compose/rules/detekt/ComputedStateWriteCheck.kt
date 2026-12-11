@@ -1,5 +1,7 @@
 // Copyright 2026 Nacho Lopez
 // SPDX-License-Identifier: Apache-2.0
+@file:OptIn(KaExperimentalApi::class)
+
 package io.nlopez.compose.rules.detekt
 
 import dev.detekt.api.Config
@@ -9,13 +11,13 @@ import dev.detekt.api.RequiresAnalysisApi
 import dev.detekt.api.Rule
 import dev.detekt.api.RuleName
 import java.net.URI
-import org.jetbrains.kotlin.analysis.api.analyze
-import org.jetbrains.kotlin.analysis.api.components.allOverriddenSymbols
-import org.jetbrains.kotlin.analysis.api.components.resolveToSymbol
+import org.jetbrains.kotlin.analysis.api.KaExperimentalApi
+import org.jetbrains.kotlin.analysis.api.resolution.resolveSuccessfulSymbol
+import org.jetbrains.kotlin.analysis.api.session.analyze
 import org.jetbrains.kotlin.analysis.api.symbols.KaPropertySymbol
 import org.jetbrains.kotlin.analysis.api.symbols.KaVariableSymbol
+import org.jetbrains.kotlin.analysis.api.symbols.allOverriddenSymbols
 import org.jetbrains.kotlin.analysis.api.symbols.sourcePsiSafe
-import org.jetbrains.kotlin.idea.references.mainReference
 import org.jetbrains.kotlin.lexer.KtTokens
 import org.jetbrains.kotlin.psi.KtBinaryExpression
 import org.jetbrains.kotlin.psi.KtCallExpression
@@ -102,7 +104,7 @@ class ComputedStateWriteCheck(config: Config) :
         val name = (expression as? KtQualifiedExpression)?.selectorExpression ?: expression as? KtSimpleNameExpression
         if (name !is KtSimpleNameExpression) return false
         if (name.isImplicitReceiverStateValue()) return true
-        return runCatching { analyze(name) { name.mainReference.resolveToSymbol()?.sourcePsiSafe<KtProperty>() } }
+        return runCatching { analyze(name) { name.resolveSuccessfulSymbol()?.sourcePsiSafe<KtProperty>() } }
             .getOrNull()
             ?.hasComposeStateDelegate() == true
     }
@@ -111,7 +113,7 @@ class ComputedStateWriteCheck(config: Config) :
         val expression = this?.unwrapArgumentExpression() ?: return false
         val name = (expression as? KtQualifiedExpression)?.selectorExpression ?: expression
         if (name !is KtSimpleNameExpression) return false
-        return runCatching { analyze(name) { (name.mainReference.resolveToSymbol() as? KaVariableSymbol)?.isVal } }
+        return runCatching { analyze(name) { (name.resolveSuccessfulSymbol() as? KaVariableSymbol)?.isVal } }
             .getOrNull() == false
     }
 
@@ -120,7 +122,7 @@ class ComputedStateWriteCheck(config: Config) :
         val stateFqNames = StateValueFqNames[getReferencedName()] ?: return false
         return runCatching {
                 analyze(this) {
-                    val property = mainReference.resolveToSymbol() as? KaPropertySymbol ?: return@analyze false
+                    val property = resolveSuccessfulSymbol() as? KaPropertySymbol ?: return@analyze false
                     (sequenceOf(property) + property.allOverriddenSymbols).any {
                         it.callableId?.classId?.asSingleFqName() in stateFqNames
                     }

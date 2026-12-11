@@ -3,7 +3,6 @@
 package io.nlopez.compose.rules
 
 import com.intellij.psi.PsiElement
-import com.intellij.psi.impl.source.tree.ElementType
 import com.intellij.psi.impl.source.tree.LeafPsiElement
 import io.nlopez.compose.core.ComposeKtConfig
 import io.nlopez.compose.core.ComposeKtVisitor
@@ -16,6 +15,7 @@ import io.nlopez.compose.core.util.firstChildLeafOrSelf
 import io.nlopez.compose.core.util.isOverride
 import io.nlopez.compose.core.util.lastChildLeafOrSelf
 import io.nlopez.compose.core.util.nextCodeSibling
+import org.jetbrains.kotlin.lexer.KtTokens
 import org.jetbrains.kotlin.psi.KtCallExpression
 import org.jetbrains.kotlin.psi.KtFunction
 import org.jetbrains.kotlin.psi.KtFunctionType
@@ -125,7 +125,7 @@ class ViewModelInjection : ComposeKtVisitor {
 
         // And finally, we can delete the original property from the code
         // 1. If there's whitespace before (code indent spaces) we remove them
-        property.node.treePrev?.takeIf { it.elementType == ElementType.WHITE_SPACE }?.psi?.delete()
+        property.node.treePrev?.takeIf { it.elementType == KtTokens.WHITE_SPACE }?.psi?.delete()
         // 2. Remove the actual code
         property.delete()
     }

@@ -6,13 +6,13 @@ package io.nlopez.compose.rules.detekt
 
 import org.jetbrains.kotlin.analysis.api.KaExperimentalApi
 import org.jetbrains.kotlin.analysis.api.KaSession
-import org.jetbrains.kotlin.analysis.api.analyze
-import org.jetbrains.kotlin.analysis.api.components.expressionType
-import org.jetbrains.kotlin.analysis.api.components.fakeOverrideOriginal
-import org.jetbrains.kotlin.analysis.api.components.resolveCall
+import org.jetbrains.kotlin.analysis.api.expressions.expressionType
+import org.jetbrains.kotlin.analysis.api.resolution.resolveSuccessfulCall
+import org.jetbrains.kotlin.analysis.api.session.analyze
 import org.jetbrains.kotlin.analysis.api.symbols.KaCallableSymbol
 import org.jetbrains.kotlin.analysis.api.symbols.KaNamedFunctionSymbol
 import org.jetbrains.kotlin.analysis.api.symbols.KaSymbolOrigin
+import org.jetbrains.kotlin.analysis.api.symbols.fakeOverrideOriginal
 import org.jetbrains.kotlin.analysis.api.types.KaFunctionType
 import org.jetbrains.kotlin.name.FqName
 import org.jetbrains.kotlin.psi.KtAnnotatedExpression
@@ -26,7 +26,7 @@ import org.jetbrains.kotlin.psi.KtParenthesizedExpression
 
 internal fun KtCallExpression.isResolvedCallToAnyOf(fqNames: Set<FqName>): Boolean = runCatching {
     analyze(this) {
-        val call = this@isResolvedCallToAnyOf.resolveCall() ?: return@analyze false
+        val call = this@isResolvedCallToAnyOf.resolveSuccessfulCall() ?: return@analyze false
         call.signature.symbol.callableId?.asSingleFqName() in fqNames
     }
 }
@@ -34,7 +34,7 @@ internal fun KtCallExpression.isResolvedCallToAnyOf(fqNames: Set<FqName>): Boole
 
 internal fun KtCallExpression.isComposableCall(): Boolean = runCatching {
     analyze(this) {
-        val call = this@isComposableCall.resolveCall() ?: return@analyze false
+        val call = this@isComposableCall.resolveSuccessfulCall() ?: return@analyze false
         call.signature.symbol.hasComposableAnnotation() ||
             calleeExpression?.expressionType?.hasComposableAnnotation() == true
     }
@@ -43,7 +43,7 @@ internal fun KtCallExpression.isComposableCall(): Boolean = runCatching {
 
 internal fun KtCallExpression.isReadOnlyComposableCall(): Boolean = runCatching {
     analyze(this) {
-        val call = this@isReadOnlyComposableCall.resolveCall() ?: return@analyze false
+        val call = this@isReadOnlyComposableCall.resolveSuccessfulCall() ?: return@analyze false
         call.signature.symbol.hasReadOnlyComposableAnnotation()
     }
 }
@@ -63,7 +63,7 @@ internal fun KtCallExpression.isMemoizingComposableCall(): Boolean =
 
 internal fun KtCallExpression.isResolvedCallToAnyNamed(fqNames: Set<String>): Boolean = runCatching {
     analyze(this) {
-        val call = this@isResolvedCallToAnyNamed.resolveCall() ?: return@analyze false
+        val call = this@isResolvedCallToAnyNamed.resolveSuccessfulCall() ?: return@analyze false
         call.signature.symbol.callableId?.asSingleFqName()?.asString() in fqNames
     }
 }
@@ -71,7 +71,7 @@ internal fun KtCallExpression.isResolvedCallToAnyNamed(fqNames: Set<String>): Bo
 
 internal fun KtCallExpression.isResolvedInlineArgument(argumentExpression: KtExpression): Boolean = runCatching {
     analyze(this) {
-        val call = this@isResolvedInlineArgument.resolveCall() ?: return@analyze false
+        val call = this@isResolvedInlineArgument.resolveSuccessfulCall() ?: return@analyze false
         val function = call.signature.symbol
         if (function !is KaNamedFunctionSymbol || !function.isInline) return@analyze false
 
@@ -105,21 +105,22 @@ internal fun KtCallExpression.isLambdaLessLibraryCall(): Boolean {
 
     return runCatching {
             analyze(this) {
-                val call = this@isLambdaLessLibraryCall.resolveCall() ?: return@analyze false
+                val call = this@isLambdaLessLibraryCall.resolveSuccessfulCall() ?: return@analyze false
                 call.dispatchReceiver?.type !is KaFunctionType && isDeclaredInLibrary(call.signature.symbol)
             }
         }
         .getOrDefault(false)
 }
 
-internal fun KaSession.isDeclaredInLibrary(symbol: KaCallableSymbol): Boolean =
+context(_: KaSession)
+internal fun isDeclaredInLibrary(symbol: KaCallableSymbol): Boolean =
     symbol.fakeOverrideOriginal.origin in LibraryOrigins
 
 private val LibraryOrigins = setOf(KaSymbolOrigin.LIBRARY, KaSymbolOrigin.JAVA_LIBRARY)
 
 internal fun KtCallExpression.hasExplicitArgumentMappedToAny(parameterNames: Set<String>): Boolean = runCatching {
     analyze(this) {
-        val call = this@hasExplicitArgumentMappedToAny.resolveCall() ?: return@analyze false
+        val call = this@hasExplicitArgumentMappedToAny.resolveSuccessfulCall() ?: return@analyze false
         call.valueArgumentMapping.values.any { parameter ->
             parameter.symbol.name.asString() in parameterNames
         }
@@ -136,7 +137,7 @@ internal fun KtCallExpression.lambdaArgumentMappedTo(parameterName: String): KtL
 
     return runCatching {
         analyze(this) {
-            val call = this@lambdaArgumentMappedTo.resolveCall() ?: return@analyze null
+            val call = this@lambdaArgumentMappedTo.resolveSuccessfulCall() ?: return@analyze null
             lambdaExpressions.firstOrNull { lambdaExpression ->
                 call.valueArgumentMapping.entries
                     .firstOrNull { (argument, _) -> argument.unwrapArgumentExpression() == lambdaExpression }

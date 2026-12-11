@@ -12,14 +12,15 @@ import io.nlopez.compose.rules.DetektRule
 import io.nlopez.compose.rules.ModifierShouldBeForwardedToEveryBranch
 import java.net.URI
 import org.jetbrains.kotlin.analysis.api.KaExperimentalApi
-import org.jetbrains.kotlin.analysis.api.analyze
-import org.jetbrains.kotlin.analysis.api.components.expressionType
-import org.jetbrains.kotlin.analysis.api.components.resolveCall
-import org.jetbrains.kotlin.analysis.api.components.resolveToSymbol
+import org.jetbrains.kotlin.analysis.api.expressions.expressionType
+import org.jetbrains.kotlin.analysis.api.resolution.resolveSuccessfulCall
+import org.jetbrains.kotlin.analysis.api.resolution.resolveSuccessfulSymbol
+import org.jetbrains.kotlin.analysis.api.session.analyze
 import org.jetbrains.kotlin.analysis.api.symbols.KaClassLikeSymbol
 import org.jetbrains.kotlin.analysis.api.symbols.symbol
 import org.jetbrains.kotlin.analysis.api.types.KaClassType
-import org.jetbrains.kotlin.idea.references.mainReference
+import org.jetbrains.kotlin.analysis.api.types.fullyExpandedType
+import org.jetbrains.kotlin.analysis.api.types.isMarkedNullable
 import org.jetbrains.kotlin.name.StandardClassIds
 import org.jetbrains.kotlin.psi.KtCallExpression
 import org.jetbrains.kotlin.psi.KtDotQualifiedExpression
@@ -70,7 +71,7 @@ private fun resolvedBranchForwarding(
             when (val argument = value.unwrapArgumentExpression()) {
                 is KtNameReferenceExpression -> {
                     // Symbol identity distinguishes the enclosing modifier from a same-named value in a branch.
-                    val symbol = argument.mainReference.resolveToSymbol()
+                    val symbol = argument.resolveSuccessfulSymbol()
                     val classId = (symbol as? KaClassLikeSymbol)?.classId
                     when {
                         symbol == modifier -> true
@@ -89,7 +90,7 @@ private fun resolvedBranchForwarding(
                     if (selector is KtNameReferenceExpression) {
                         forwarding(selector)
                     } else {
-                        val chainCall = (argument.selectorExpression as? KtCallExpression)?.resolveCall()
+                        val chainCall = (argument.selectorExpression as? KtCallExpression)?.resolveSuccessfulCall()
                         val symbol = chainCall?.signature?.symbol
                         val receiverClassId =
                             (symbol?.receiverParameter?.returnType?.fullyExpandedType as? KaClassType)?.classId
@@ -123,7 +124,7 @@ private fun resolvedBranchForwarding(
         // Resolve the actual overload and ignore calls that do not emit modifier-accepting content.
         calls
             .mapNotNull { call ->
-                val resolved = call.resolveCall() ?: return@mapNotNull null
+                val resolved = call.resolveSuccessfulCall() ?: return@mapNotNull null
                 val target = resolved.signature.symbol
                 val isComposable =
                     target.hasComposableAnnotation() ||
