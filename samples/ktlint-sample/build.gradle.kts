@@ -36,7 +36,7 @@ dependencies {
     add(composeRules.name, "io.nlopez.compose.rules:ktlint:$composeRulesVersion")
 }
 
-tasks.register<JavaExec>("ktlintCheck") {
+val ktlintCheck = tasks.register<JavaExec>("ktlintCheck") {
     classpath = ktlintCli
     mainClass.set("io.github.ktlint.core.Main")
     javaLauncher.set(javaToolchains.launcherFor {
@@ -45,6 +45,10 @@ tasks.register<JavaExec>("ktlintCheck") {
     argumentProviders.add(CommandLineArgumentProvider {
         listOf("--ruleset=${composeRules.singleFile.absolutePath}", "src/**/*.kt")
     })
+}
+
+tasks.named("check") {
+    dependsOn(ktlintCheck)
 }
 
 java {
