@@ -379,6 +379,6 @@ fun KtCallExpression.isRemembered(stopAt: PsiElement): Boolean =
         .takeWhile { it != stopAt }
         .filterIsInstance<KtCallExpression>()
         .map { it.calleeExpression?.text }
-        .any { name ->
+        .any { name: String? ->
             name != null && (name.startsWith("remember") || name == "retain")
         }

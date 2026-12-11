@@ -1,5 +1,7 @@
 // Copyright 2026 Nacho Lopez
 // SPDX-License-Identifier: Apache-2.0
+@file:OptIn(KaExperimentalApi::class)
+
 package io.nlopez.compose.rules.detekt
 
 import dev.detekt.api.Config
@@ -10,17 +12,17 @@ import dev.detekt.api.Rule
 import dev.detekt.api.RuleName
 import dev.detekt.api.config
 import java.net.URI
-import org.jetbrains.kotlin.analysis.api.analyze
-import org.jetbrains.kotlin.analysis.api.components.expectedType
-import org.jetbrains.kotlin.analysis.api.components.functionType
-import org.jetbrains.kotlin.analysis.api.components.resolveToSymbol
+import org.jetbrains.kotlin.analysis.api.KaExperimentalApi
+import org.jetbrains.kotlin.analysis.api.expressions.expectedType
+import org.jetbrains.kotlin.analysis.api.expressions.functionType
+import org.jetbrains.kotlin.analysis.api.resolution.resolveSuccessfulSymbol
+import org.jetbrains.kotlin.analysis.api.session.analyze
 import org.jetbrains.kotlin.analysis.api.symbols.KaCallableSymbol
 import org.jetbrains.kotlin.analysis.api.symbols.KaFunctionSymbol
 import org.jetbrains.kotlin.analysis.api.symbols.KaPropertySymbol
 import org.jetbrains.kotlin.analysis.api.symbols.sourcePsiSafe
 import org.jetbrains.kotlin.analysis.api.types.KaFunctionType
 import org.jetbrains.kotlin.analysis.api.types.symbol
-import org.jetbrains.kotlin.idea.references.mainReference
 import org.jetbrains.kotlin.name.ClassId
 import org.jetbrains.kotlin.psi.KtBlockExpression
 import org.jetbrains.kotlin.psi.KtCallExpression
@@ -149,7 +151,7 @@ class ConditionHoistCheck(config: Config) :
 
             simpleNameExpressions().any { expression ->
                 val receiverMember =
-                    when (val symbol = expression.mainReference.resolveToSymbol()) {
+                    when (val symbol = expression.resolveSuccessfulSymbol()) {
                         is KaPropertySymbol ->
                             symbol.toReceiverMember(
                                 sourceClass =

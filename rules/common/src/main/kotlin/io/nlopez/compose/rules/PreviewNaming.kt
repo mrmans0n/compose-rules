@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 package io.nlopez.compose.rules
 
+import com.intellij.psi.impl.source.tree.LeafPsiElement
 import io.nlopez.compose.core.ComposeKtConfig
 import io.nlopez.compose.core.ComposeKtVisitor
 import io.nlopez.compose.core.Emitter
@@ -31,7 +32,7 @@ class PreviewNaming : ComposeKtVisitor {
             PreviewNamingType.Suffix -> {
                 if (!name.endsWith("Preview")) {
                     emitter.report(function, PreviewDoesNotEndWithPreview, true).ifFix {
-                        function.setName("${name}Preview")
+                        function.rename("${name}Preview")
                     }
                 }
             }
@@ -39,7 +40,7 @@ class PreviewNaming : ComposeKtVisitor {
             PreviewNamingType.Prefix -> {
                 if (!name.startsWith("Preview")) {
                     emitter.report(function, PreviewDoesNotStartWithPreview, true).ifFix {
-                        function.setName("Preview$name")
+                        function.rename("Preview$name")
                     }
                 }
             }
@@ -48,11 +49,16 @@ class PreviewNaming : ComposeKtVisitor {
                 if (!name.contains("Preview")) {
                     emitter.report(function, PreviewDoesNotContainPreview, true).ifFix {
                         // If anywhere is fine, we'll just add it as suffix \_(ツ)_/
-                        function.setName("${name}Preview")
+                        function.rename("${name}Preview")
                     }
                 }
             }
         }
+    }
+
+    private fun KtFunction.rename(newName: String) {
+        // setName copies PSI, which needs the treeCopyHandler extension point detekt's Analysis API environment lacks
+        (nameIdentifier as? LeafPsiElement)?.rawReplaceWithText(newName)
     }
 
     private enum class PreviewNamingType {

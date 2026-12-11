@@ -22,7 +22,8 @@ fun KtCallExpression.parametersBeingUsedFrom(
         .flatMap { argument ->
             when (val expression = KtPsiUtil.deparenthesize(argument.getArgumentExpression())) {
                 // if it's MyComposable(modifier) or similar
-                is KtReferenceExpression -> listOfNotNull(expression.text.takeIf { it in parameterNames })
+                is KtReferenceExpression ->
+                    listOfNotNull(expression.text.takeIf { text: String -> text in parameterNames })
 
                 // if it's MyComposable(modifier.fillMaxWidth()) or similar,
                 // also handles MyComposable(Modifier.then(modifier)) and chained variants
@@ -91,7 +92,7 @@ private fun KtCallExpression.walkbackDeclarationsUntil(stopAt: PsiElement) =
             declaration.name != null -> listOfNotNull(declaration.name)
             declaration is KtDestructuringDeclaration -> declaration.entries.mapNotNull { it.name }
             else -> emptyList()
-        }.map { it to declaration }
+        }.map { name: String -> name to declaration }
     }
 
 fun KtCallExpression.findShadowingRedeclarations(

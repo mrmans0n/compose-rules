@@ -14,23 +14,23 @@ import dev.detekt.api.valueOrNull
 import io.nlopez.compose.core.util.definedInInterface
 import java.net.URI
 import org.jetbrains.kotlin.analysis.api.KaExperimentalApi
-import org.jetbrains.kotlin.analysis.api.analyze
 import org.jetbrains.kotlin.analysis.api.annotations.KaAnnotation
-import org.jetbrains.kotlin.analysis.api.components.builtinTypes
-import org.jetbrains.kotlin.analysis.api.components.evaluate
-import org.jetbrains.kotlin.analysis.api.components.expressionType
-import org.jetbrains.kotlin.analysis.api.components.resolveCall
-import org.jetbrains.kotlin.analysis.api.components.resolveToSymbol
-import org.jetbrains.kotlin.analysis.api.components.semanticallyEquals
+import org.jetbrains.kotlin.analysis.api.evaluation.evaluate
+import org.jetbrains.kotlin.analysis.api.expressions.expressionType
+import org.jetbrains.kotlin.analysis.api.resolution.resolveSuccessfulCall
+import org.jetbrains.kotlin.analysis.api.resolution.resolveSuccessfulSymbol
+import org.jetbrains.kotlin.analysis.api.session.analyze
 import org.jetbrains.kotlin.analysis.api.symbols.KaClassLikeSymbol
 import org.jetbrains.kotlin.analysis.api.symbols.KaEnumEntrySymbol
 import org.jetbrains.kotlin.analysis.api.symbols.KaNamedClassSymbol
 import org.jetbrains.kotlin.analysis.api.symbols.KaNamedFunctionSymbol
 import org.jetbrains.kotlin.analysis.api.symbols.KaPackageSymbol
 import org.jetbrains.kotlin.analysis.api.symbols.KaSymbolModality
+import org.jetbrains.kotlin.analysis.api.symbols.findClass
 import org.jetbrains.kotlin.analysis.api.symbols.sourcePsiSafe
 import org.jetbrains.kotlin.analysis.api.symbols.symbol
-import org.jetbrains.kotlin.idea.references.mainReference
+import org.jetbrains.kotlin.analysis.api.types.builtinTypes
+import org.jetbrains.kotlin.analysis.api.types.semanticallyEquals
 import org.jetbrains.kotlin.lexer.KtTokens
 import org.jetbrains.kotlin.name.ClassId
 import org.jetbrains.kotlin.psi.KtCallExpression
@@ -176,7 +176,7 @@ class MissingNonRestartableComposableCheck(config: Config) :
 
     private fun KtCallExpression.hasIneligibleContract(): Boolean = runCatching {
         analyze(this) {
-            val call = resolveCall() ?: return@analyze true
+            val call = resolveSuccessfulCall() ?: return@analyze true
             val symbol = call.signature.symbol
             if (symbol is KaNamedFunctionSymbol && symbol.isBuiltinFunctionInvoke) {
                 return@analyze true
@@ -247,7 +247,7 @@ class MissingNonRestartableComposableCheck(config: Config) :
 
     private fun KtNameReferenceExpression.resolvesToQualifier(): Boolean = runCatching {
         analyze(this) {
-            when (mainReference.resolveToSymbol()) {
+            when (resolveSuccessfulSymbol()) {
                 is KaClassLikeSymbol,
                 is KaEnumEntrySymbol,
                 is KaPackageSymbol -> true
@@ -259,7 +259,7 @@ class MissingNonRestartableComposableCheck(config: Config) :
 
     private fun KtNameReferenceExpression.resolvesToParameter(parameters: List<KtParameter>): Boolean = runCatching {
         analyze(this) {
-            mainReference.resolveToSymbol()?.sourcePsiSafe<KtParameter>() in parameters
+            resolveSuccessfulSymbol()?.sourcePsiSafe<KtParameter>() in parameters
         }
     }
         .getOrDefault(false)
@@ -278,7 +278,7 @@ class MissingNonRestartableComposableCheck(config: Config) :
                             else -> null
                         } ?: return@analyze false
 
-                    when (val symbol = reference.mainReference.resolveToSymbol()) {
+                    when (val symbol = reference.resolveSuccessfulSymbol()) {
                         is KaEnumEntrySymbol -> true
                         is KaNamedClassSymbol -> symbol.classKind.isObject
                         else -> symbol?.sourcePsiSafe<KtParameter>() in parameters
