@@ -2,8 +2,8 @@
 // SPDX-License-Identifier: Apache-2.0
 package io.nlopez.compose.rules.ktlint
 
-import com.pinterest.ktlint.test.KtLintAssertThat.Companion.assertThatRule
-import com.pinterest.ktlint.test.LintViolation
+import io.github.ktlint.core.test.KtLintAssertThat.Companion.assertThatRule
+import io.github.ktlint.core.test.LintViolation
 import io.nlopez.compose.rules.PreviewNaming
 import org.intellij.lang.annotations.Language
 import org.junit.jupiter.api.Test
@@ -13,13 +13,13 @@ class PreviewNamingCheckTest {
     private val ruleAssertThat = assertThatRule { PreviewNamingCheck() }
 
     @Test
-    fun `fails (suffix)`() {
+    fun `adds the suffix without removing required identifier quotes`() {
         @Language("kotlin")
         val code =
             """
             @Preview
             @Composable
-            fun A() { }
+            fun `Screen example`() { }
             """
                 .trimIndent()
 
@@ -39,7 +39,7 @@ class PreviewNamingCheckTest {
                 """
                 @Preview
                 @Composable
-                fun APreview() { }
+                fun `Screen examplePreview`() { }
                 """
                     .trimIndent(),
             )
@@ -104,39 +104,6 @@ class PreviewNamingCheckTest {
                 @Preview
                 @Composable
                 fun APreview() { }
-                """
-                    .trimIndent(),
-            )
-    }
-
-    @Test
-    fun `autocorrect keeps the backticks of an escaped name`() {
-        @Language("kotlin")
-        val code =
-            """
-            @Preview
-            @Composable
-            fun `Hello world`() { }
-            """
-                .trimIndent()
-
-        ruleAssertThat(code)
-            .withEditorConfigOverride(
-                composePreviewNamingEnabled to true,
-                composePreviewNamingStrategy to "suffix",
-            )
-            .hasLintViolations(
-                LintViolation(
-                    line = 3,
-                    col = 5,
-                    detail = PreviewNaming.PreviewDoesNotEndWithPreview,
-                ),
-            )
-            .isFormattedAs(
-                """
-                @Preview
-                @Composable
-                fun `Hello worldPreview`() { }
                 """
                     .trimIndent(),
             )
