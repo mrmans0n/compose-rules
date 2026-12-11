@@ -110,6 +110,39 @@ class PreviewNamingCheckTest {
     }
 
     @Test
+    fun `autocorrect keeps the backticks of an escaped name`() {
+        @Language("kotlin")
+        val code =
+            """
+            @Preview
+            @Composable
+            fun `Hello world`() { }
+            """
+                .trimIndent()
+
+        ruleAssertThat(code)
+            .withEditorConfigOverride(
+                composePreviewNamingEnabled to true,
+                composePreviewNamingStrategy to "suffix",
+            )
+            .hasLintViolations(
+                LintViolation(
+                    line = 3,
+                    col = 5,
+                    detail = PreviewNaming.PreviewDoesNotEndWithPreview,
+                ),
+            )
+            .isFormattedAs(
+                """
+                @Preview
+                @Composable
+                fun `Hello worldPreview`() { }
+                """
+                    .trimIndent(),
+            )
+    }
+
+    @Test
     fun `passes (suffix)`() {
         @Language("kotlin")
         val code =

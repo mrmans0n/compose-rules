@@ -10,6 +10,7 @@ import io.nlopez.compose.core.ifFix
 import io.nlopez.compose.core.util.hasPreviewWrapper
 import io.nlopez.compose.core.util.isPreview
 import org.jetbrains.kotlin.psi.KtFunction
+import org.jetbrains.kotlin.psi.psiUtil.quoteIfNeeded
 
 class PreviewNaming : ComposeKtVisitor {
     override val isOptIn: Boolean = true
@@ -58,7 +59,7 @@ class PreviewNaming : ComposeKtVisitor {
 
     private fun KtFunction.rename(newName: String) {
         // setName copies PSI, which needs the treeCopyHandler extension point detekt's Analysis API environment lacks
-        (nameIdentifier as? LeafPsiElement)?.rawReplaceWithText(newName)
+        (nameIdentifier as? LeafPsiElement)?.rawReplaceWithText(newName.quoteIfNeeded())
     }
 
     private enum class PreviewNamingType {
