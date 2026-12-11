@@ -80,7 +80,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#using-with-kotlinter" class="md-skip">
+        <a href="#using-with-ktlint-2" class="md-skip">
           Skip to content
         </a>
       
@@ -349,6 +349,28 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#using-with-ktlint-2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Using with ktlint 2
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#using-with-ktlint-1x" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Using with ktlint 1.x
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#using-with-kotlinter" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -375,17 +397,6 @@
     <span class="md-ellipsis">
       
         Using with spotless
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#using-with-ktlint-cli-or-the-ktlint-intellij-plugin" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Using with ktlint CLI or the ktlint IntelliJ plugin
       
     </span>
   </a>
@@ -727,6 +738,28 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#using-with-ktlint-2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Using with ktlint 2
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#using-with-ktlint-1x" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Using with ktlint 1.x
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#using-with-kotlinter" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -753,17 +786,6 @@
     <span class="md-ellipsis">
       
         Using with spotless
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#using-with-ktlint-cli-or-the-ktlint-intellij-plugin" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Using with ktlint CLI or the ktlint IntelliJ plugin
       
     </span>
   </a>
@@ -1040,6 +1062,15 @@
 
   <h1>Using with ktlint</h1>
 
+<h2 id="using-with-ktlint-2">Using with ktlint 2<a class="headerlink" href="#using-with-ktlint-2" title="Permanent link">&para;</a></h2>
+<p>Compose Rules targets ktlint <code>2.0.0</code> under the Maven coordinate <code>io.nlopez.compose.rules:ktlint:&lt;VERSION&gt;</code>. Use a Gradle or IDE integration that supports this ktlint version. Spotless 8.12 uses the ktlint 1.x API. For a working Gradle example with ktlint 2, see the <a href="https://github.com/mrmans0n/compose-rules/tree/main/samples/ktlint-sample">JVM CLI sample</a>.</p>
+<p>Download <code>ktlint-compose-&lt;VERSION&gt;-all.jar</code> from the Compose Rules release and load it with the JVM CLI. The GraalVM native executables run only bundled rulesets. See the <a href="https://ktlint.github.io/ktlint/2.0.0/install/cli/">ktlint CLI documentation</a>.</p>
+<div class="highlight"><pre><span></span><code>ktlint<span class="w"> </span>-R<span class="w"> </span>ktlint-compose-&lt;VERSION&gt;-all.jar
+</code></pre></div>
+<p>The release also provides <code>ktlint-compose-&lt;VERSION&gt;-slim.jar</code> for the JVM CLI. Both JARs contain the Compose rules and use the ktlint and Kotlin classes supplied by the CLI. Use the matching ktlint version from the table below.</p>
+<p>To build the ruleset locally, run <code>./gradlew :rules:ktlint:shadowJar -PuberJar</code> and find it in <code>rules/ktlint/build/libs/</code>.</p>
+<h2 id="using-with-ktlint-1x">Using with ktlint 1.x<a class="headerlink" href="#using-with-ktlint-1x" title="Permanent link">&para;</a></h2>
+<p>Use a Compose Rules release from the compatibility table below. Older releases use the same Maven coordinate and provide a <code>ktlint-compose-&lt;VERSION&gt;-all.jar</code> for the CLI.</p>
 <h2 id="using-with-kotlinter">Using with Kotlinter<a class="headerlink" href="#using-with-kotlinter" title="Permanent link">&para;</a></h2>
 <p>If using <a href="https://github.com/jeremymailen/kotlinter-gradle">kotlinter</a>, you can specify the dependency on this set of rules <a href="https://github.com/jeremymailen/kotlinter-gradle#custom-rules">by using the <code>buildscript</code> classpath</a>.</p>
 <div class="highlight"><pre><span></span><code><span class="n">buildscript</span><span class="w"> </span><span class="o">{</span>
@@ -1059,15 +1090,6 @@
 </code></pre></div>
 <h2 id="using-with-spotless">Using with spotless<a class="headerlink" href="#using-with-spotless" title="Permanent link">&para;</a></h2>
 <p>See <a href="https://github.com/diffplug/spotless/tree/main/plugin-gradle#ktlint">Spotless Ktlint Integration</a>.</p>
-<h2 id="using-with-ktlint-cli-or-the-ktlint-intellij-plugin">Using with ktlint CLI or the ktlint IntelliJ plugin<a class="headerlink" href="#using-with-ktlint-cli-or-the-ktlint-intellij-plugin" title="Permanent link">&para;</a></h2>
-<p>The <a href="https://github.com/mrmans0n/compose-rules/releases">releases</a> page contains an <a href="https://stackoverflow.com/questions/11947037/what-is-an-uber-jar">uber jar</a> for each version. Look for files with the <code>-all.jar</code> suffix.</p>
-<p>To use with <a href="https://ktlint.github.io/#getting-started">ktlint CLI</a>:
-<div class="highlight"><pre><span></span><code>ktlint<span class="w"> </span>-R<span class="w"> </span>ktlint-compose-&lt;VERSION&gt;-all.jar
-</code></pre></div></p>
-<p>There is also a much smaller <code>-slim.jar</code> that only contains the rules, relying on the ktlint CLI to provide ktlint and Kotlin. It must match the ktlint version the rules were compiled against (see the matrix below):
-<div class="highlight"><pre><span></span><code>ktlint<span class="w"> </span>-R<span class="w"> </span>ktlint-compose-&lt;VERSION&gt;-slim.jar
-</code></pre></div></p>
-<p>You can also use this uber jar with the <a href="https://plugins.jetbrains.com/plugin/15057-ktlint">ktlint IntelliJ plugin</a>, provided the rules are compiled against the same ktlint version. Configure the custom ruleset in the plugin's preferences.</p>
 <h2 id="supported-versions-matrix">Supported versions matrix<a class="headerlink" href="#supported-versions-matrix" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
@@ -1078,6 +1100,11 @@
 </tr>
 </thead>
 <tbody>
+<tr>
+<td>0.6.11</td>
+<td>2.0.0</td>
+<td>2.5.0</td>
+</tr>
 <tr>
 <td>0.4.28+</td>
 <td>1.8.0</td>
