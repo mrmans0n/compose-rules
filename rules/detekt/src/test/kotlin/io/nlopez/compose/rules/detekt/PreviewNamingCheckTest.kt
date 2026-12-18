@@ -4,6 +4,7 @@ package io.nlopez.compose.rules.detekt
 
 import dev.detekt.api.Config
 import dev.detekt.api.SourceLocation
+import dev.detekt.api.modifiedText
 import dev.detekt.test.TestConfig
 import dev.detekt.test.lint
 import dev.detekt.test.utils.compileContentForTest
@@ -94,7 +95,7 @@ class PreviewNamingCheckTest {
         val file = compileContentForTest(code)
         PreviewNamingCheck(TestConfig("autoCorrect" to true)).lint(file)
 
-        assertThat(file.text)
+        assertThat(file.modifiedText)
             .isEqualTo(
                 """
                 @Preview
@@ -119,7 +120,7 @@ class PreviewNamingCheckTest {
         val file = compileContentForTest(code)
         PreviewNamingCheck(TestConfig("autoCorrect" to true)).lint(file)
 
-        assertThat(file.text)
+        assertThat(file.modifiedText)
             .isEqualTo(
                 """
                 @Preview
