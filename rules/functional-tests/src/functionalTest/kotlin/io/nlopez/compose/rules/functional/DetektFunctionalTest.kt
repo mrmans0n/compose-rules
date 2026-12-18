@@ -10,8 +10,11 @@ import io.nlopez.compose.rules.functional.FunctionalTestUtils.writeFile
 import io.nlopez.compose.rules.functional.FunctionalTestUtils.writeGradleProperties
 import io.nlopez.compose.rules.functional.FunctionalTestUtils.writeSettings
 import java.io.File
+import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.io.TempDir
+import org.junit.jupiter.params.ParameterizedTest
+import org.junit.jupiter.params.provider.EnumSource
 
 /**
  * Functional tests for detekt integration with compose-rules.
@@ -270,10 +273,30 @@ class DetektFunctionalTest {
         result.assertOutputDoesNotContain("[ModifierMissing]")
     }
 
+    @ParameterizedTest(name = "{0} autocorrect fixes the file via detekt")
+    @EnumSource(Autocorrection::class)
+    fun `autocorrect fixes the file via detekt`(autocorrection: Autocorrection) {
+        setupDetektProject(
+            customDetektConfig =
+                """
+            Compose:
+              ${autocorrection.name}:
+                active: true
+            """,
+            autoCorrect = true,
+        )
+        val source = projectDir.writeFile("src/main/kotlin/com/example/Violation.kt", autocorrection.violation)
+
+        val result = createGradleRunner(projectDir = projectDir, arguments = listOf("detekt")).run()
+
+        result.assertOutputDoesNotContain("led to an exception")
+        assertThat(source.readText()).contains(autocorrection.fixed)
+    }
+
     // TODO: Add test for preview composable exclusion once configured properly
     // Preview composable handling may differ between ktlint and detekt configurations
 
-    private fun setupDetektProject(customDetektConfig: String? = null) {
+    private fun setupDetektProject(customDetektConfig: String? = null, autoCorrect: Boolean = false) {
         projectDir.writeSettings("detekt-functional-test")
         projectDir.writeGradleProperties()
 
@@ -305,6 +328,7 @@ class DetektFunctionalTest {
             detekt {
                 config.setFrom(files("detekt.yml"))
                 buildUponDefaultConfig = true
+                autoCorrect = $autoCorrect
             }
 
             java {
@@ -358,5 +382,67 @@ class DetektFunctionalTest {
             }
 
         projectDir.writeFile("detekt.yml", detektYml)
+    }
+
+    enum class Autocorrection(val violation: String, val fixed: String) {
+        ModifierWithoutDefault(
+            violation =
+                """
+                package com.example
+
+                import androidx.compose.foundation.layout.Box
+                import androidx.compose.runtime.Composable
+                import androidx.compose.ui.Modifier
+
+                @Composable
+                fun Something(modifier: Modifier) {
+                    Box(modifier = modifier)
+                }
+                """,
+            fixed = "fun Something(modifier: Modifier = Modifier)",
+        ),
+        PreviewPublic(
+            violation =
+                """
+                package com.example
+
+                import androidx.compose.runtime.Composable
+                import androidx.compose.ui.tooling.preview.Preview
+
+                @Preview
+                @Composable
+                fun SomethingPreview() { }
+                """,
+            fixed = "private fun SomethingPreview()",
+        ),
+        PreviewNaming(
+            violation =
+                """
+                package com.example
+
+                import androidx.compose.runtime.Composable
+                import androidx.compose.ui.tooling.preview.Preview
+
+                @Preview
+                @Composable
+                private fun Something() { }
+                """,
+            fixed = "private fun SomethingPreview()",
+        ),
+        ViewModelInjection(
+            violation =
+                """
+                package com.example
+
+                import androidx.compose.runtime.Composable
+                import androidx.lifecycle.viewmodel.compose.viewModel
+
+                @Composable
+                fun Something() {
+                    val viewModel: SomethingViewModel = viewModel()
+                }
+                """,
+            fixed = "fun Something(viewModel: SomethingViewModel = viewModel())",
+        ),
     }
 }
