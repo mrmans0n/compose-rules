@@ -3,6 +3,7 @@
 package io.nlopez.compose.rules.detekt
 
 import dev.detekt.api.SourceLocation
+import dev.detekt.api.modifiedText
 import dev.detekt.test.TestConfig
 import dev.detekt.test.lint
 import dev.detekt.test.utils.compileContentForTest
@@ -54,7 +55,7 @@ class ModifierWithoutDefaultCheckTest {
         val file = compileContentForTest(composableCode)
         ModifierWithoutDefaultCheck(TestConfig("autoCorrect" to true)).lint(file)
 
-        assertThat(file.text)
+        assertThat(file.modifiedText)
             .isEqualTo(
                 """
                 @Composable
@@ -65,7 +66,8 @@ class ModifierWithoutDefaultCheckTest {
 
         // The type reference has to survive the fix as a real reference, or rules that resolve references
         // (such as unused import detection) would no longer see the Modifier import as used.
-        val modifierParameter = file.collectDescendantsOfType<KtParameter>().first()
+        val correctedFile = compileContentForTest(checkNotNull(file.modifiedText))
+        val modifierParameter = correctedFile.collectDescendantsOfType<KtParameter>().first()
         assertThat(modifierParameter.typeReference?.text).isEqualTo("Modifier")
         assertThat(modifierParameter.defaultValue?.text).isEqualTo("Modifier")
     }
